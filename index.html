@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SINGULARITY // by 404</title>
+  <title>Tesseract — by 404</title>
   <style>
     * {
       box-sizing: border-box;
@@ -11,469 +11,301 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
-
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
       background: #020308;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-      color: #e6ecff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      color: #f5f5f7;
+      -webkit-font-smoothing: antialiased;
     }
-
     canvas {
-      display: block;
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
+      display: block;
     }
-
-    /* Тонкая виньетка и плёночное зерно */
     .vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 2;
-      background: radial-gradient(circle at center, transparent 42%, rgba(1, 2, 6, 0.88) 100%);
+      background: radial-gradient(circle at center, transparent 36%, rgba(2, 3, 8, 0.92) 100%);
     }
-
-    /* HUD интерфейс */
     .hud {
       position: fixed;
       inset: 0;
-      z-index: 3;
       pointer-events: none;
-      padding: 24px 28px;
+      padding: 26px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-
-    .hud-top {
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
     }
-
-    .telemetry {
+    .stats {
       font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: rgba(185, 205, 255, 0.55);
+      letter-spacing: 0.08em;
       line-height: 1.7;
+      color: rgba(245, 245, 247, 0.45);
+      font-variant-numeric: tabular-nums;
     }
-
-    .telemetry span {
-      color: #ffffff;
-      font-weight: 600;
+    .stats b {
+      color: rgba(245, 245, 247, 0.92);
+      font-weight: 500;
     }
-
-    .brand-tag {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.85);
-      padding: 6px 12px;
+    .pill {
+      background: rgba(30, 30, 38, 0.45);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 6px;
-      background: rgba(8, 11, 22, 0.45);
-      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
     }
-
-    .hud-bottom {
+    .bottom {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
     }
-
-    .warp-btn {
+    .btn {
       pointer-events: auto;
-      background: rgba(12, 16, 30, 0.55);
-      color: #f0f4ff;
-      border: 1px solid rgba(255, 210, 150, 0.35);
-      padding: 12px 26px;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(36, 36, 44, 0.5);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      color: #f5f5f7;
+      padding: 13px 28px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
       cursor: pointer;
-      backdrop-filter: blur(10px);
-      transition: all 0.35s ease;
-      box-shadow: 0 0 25px rgba(255, 175, 95, 0.12);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
     }
-
-    .warp-btn:hover {
-      border-color: rgba(255, 215, 165, 0.85);
-      box-shadow: 0 0 35px rgba(255, 180, 100, 0.35);
-      transform: translateY(-1px);
+    .btn:focus, .btn:active { outline: none; }
+    .btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.14);
     }
-
-    .warp-btn:active {
-      transform: scale(0.97);
-    }
-
-    .watermark-center {
-      font-size: 11px;
-      letter-spacing: 5px;
+    .wm {
+      font-size: 10.5px;
+      letter-spacing: 0.28em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.28);
-      font-weight: 600;
-    }
-
-    @media (max-width: 600px) {
-      .hud { padding: 16px; }
-      .telemetry { font-size: 10px; letter-spacing: 1.4px; }
-      .warp-btn { padding: 11px 20px; font-size: 10.5px; letter-spacing: 2px; }
+      color: rgba(245, 245, 247, 0.26);
     }
   </style>
 </head>
 <body>
-
-  <canvas id="space"></canvas>
+  <canvas id="c"></canvas>
   <div class="vignette"></div>
-
   <div class="hud">
-    <div class="hud-top">
-      <div class="telemetry">
-        <div>SECTOR: <span id="sectorName">GARGANTUA-01</span></div>
-        <div>TIME DILATION: <span id="timeFactor">1.00x</span></div>
-        <div>GRAVITY WELL: <span id="gravState">STABLE</span></div>
+    <div class="top">
+      <div class="stats">
+        <div>DIMENSION · <b id="dName">5D Tesseract</b></div>
+        <div>FREQUENCY · <b id="fVal">0.98 Hz</b></div>
+        <div>SECTOR · <b id="sName">Gargantua</b></div>
       </div>
-      <div class="brand-tag">by 404</div>
+      <div class="pill">by 404</div>
     </div>
-
-    <div class="hud-bottom">
-      <button class="warp-btn" id="warpBtn">Прыжок сквозь червоточину</button>
-      <div class="watermark-center">EVENT HORIZON // BY 404</div>
+    <div class="bottom">
+      <button type="button" class="btn" id="btn">Сдвинуть измерение</button>
+      <div class="wm">Designed by 404</div>
     </div>
   </div>
 
 <script>
-  const canvas = document.getElementById('space');
-  const ctx = canvas.getContext('2d');
+  const c = document.getElementById('c');
+  const ctx = c.getContext('2d');
+  const dName = document.getElementById('dName');
+  const fVal = document.getElementById('fVal');
+  const sName = document.getElementById('sName');
+  const btn = document.getElementById('btn');
 
-  const sectorEl = document.getElementById('sectorName');
-  const timeEl = document.getElementById('timeFactor');
-  const gravEl = document.getElementById('gravState');
-  const warpBtn = document.getElementById('warpBtn');
+  let w = 0, h = 0, cx = 0, cy = 0;
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  let ang = 0, pulse = 0, shift = false, prog = 0, idx = 0;
 
-  let w, h, cx, cy, dpr;
-
-  const GALAXIES = [
-    { name: 'GARGANTUA-01', core:, outer:, halo: [120, 155, 255] },
-    { name: 'ANDROMEDA-IX', core:, outer:, halo: [185, 115, 255] },
-    { name: 'MILLER-ORBIT', core:, outer:, halo: [80, 140, 210] },
-    { name: 'EDMUNDS-VOID', core:, outer:, halo: [110, 85, 215] },
-    { name: 'TESSERACT-404', core:, outer:, halo: [165, 145, 255] }
+  const modes = [
+    { d: '5D Tesseract', s: 'Gargantua', c1: '255,192,122', c2: '125,175,255' },
+    { d: '4D Wormhole', s: 'Andromeda IX', c1: '180,140,255', c2: '105,215,255' },
+    { d: '6D Singularity', s: 'Miller Orbit', c1: '120,205,255', c2: '185,155,255' },
+    { d: '0D Horizon', s: 'Deep Void', c1: '255,145,175', c2: '140,165,255' }
   ];
 
-  let galaxyIdx = 0;
-  let currentPalette = JSON.parse(JSON.stringify(GALAXIES[0]));
+  const stars = Array.from({ length: 220 }, () => ({
+    x: (Math.random() - 0.5) * 1800,
+    y: (Math.random() - 0.5) * 1800,
+    z: Math.random() * 1400 + 80,
+    s: Math.random() * 1.6 + 0.4
+  }));
 
-  // Параметры мыши и параллакса
-  let mouseX = 0, mouseY = 0;
-  let targetMouseX = 0, targetMouseY = 0;
-
-  // Параметры гиперпрыжка
-  let warpSpeed = 0;      // 0..1
-  let isWarping = false;
-  let warpTimer = 0;
-  let relativisticTime = 1.0;
-
-  // Звёзды глубокого космоса (3D-туннель)
-  const STAR_COUNT = 650;
-  const stars = [];
-
-  // Частицы аккреционного диска
-  const DISK_COUNT = 520;
-  const diskParticles = [];
+  const edges = '01,12,23,30,45,56,67,74,04,15,26,37'.split(',');
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = window.innerWidth;
     h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    c.width = w * dpr;
+    c.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     cx = w / 2;
     cy = h / 2;
   }
 
-  function initObjects() {
-    stars.length = 0;
-    for (let i = 0; i < STAR_COUNT; i++) {
-      stars.push({
-        x: (Math.random() - 0.5) * 2400,
-        y: (Math.random() - 0.5) * 2400,
-        z: Math.random() * 2000 + 50,
-        size: Math.random() * 1.7 + 0.3,
-        hueShift: Math.random()
-      });
+  function cube(s, ax, ay, az) {
+    const pts = [];
+    for (let i = 0; i < 8; i++) {
+      let x = (i & 1 ? 1 : -1) * s;
+      let y = (i & 2 ? 1 : -1) * s;
+      let z = (i & 4 ? 1 : -1) * s;
+      let y1 = y * Math.cos(ax) - z * Math.sin(ax);
+      let z1 = y * Math.sin(ax) + z * Math.cos(ax);
+      let x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
+      let z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
+      let x3 = x2 * Math.cos(az) - y1 * Math.sin(az);
+      let y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
+      const sc = 460 / (460 + z2);
+      pts.push({ x: cx + x3 * sc, y: cy + y3 * sc });
     }
-
-    diskParticles.length = 0;
-    for (let i = 0; i < DISK_COUNT; i++) {
-      const band = Math.pow(Math.random(), 1.4);
-      diskParticles.push({
-        angle: Math.random() * Math.PI * 2,
-        radiusFactor: 1.18 + band * 2.35,
-        speed: (0.004 + (1 - band) * 0.014) * (Math.random() > 0.1 ? 1 : -1),
-        size: Math.random() * 2.1 + 0.5,
-        alpha: 0.25 + (1 - band) * 0.65,
-        yOffset: (Math.random() - 0.5) * 8
-      });
-    }
+    return pts;
   }
 
-  function triggerWarp() {
-    if (isWarping) return;
-    isWarping = true;
-    warpTimer = 0;
-    gravEl.textContent = 'WORMHOLE FOLD';
+  function trigger() {
+    btn.blur();
+    if (!shift) { shift = true; prog = 0; }
   }
 
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
-  }
+  function loop() {
+    mx += (tx - mx) * 0.045;
+    my += (ty - my) * 0.045;
 
-  function lerpColor(c1, c2, t) {
-    return [
-      Math.round(lerp(c1[0], c2[0], t)),
-      Math.round(lerp(c1[1], c2[1], t)),
-      Math.round(lerp(c1[2], c2[2], t))
-    ];
-  }
-
-  function rgb(arr, a = 1) {
-    return 'rgba(' + arr[0] + ',' + arr[1] + ',' + arr[2] + ',' + a + ')';
-  }
-
-  function drawBlackHole(baseR, tiltX, tiltY) {
-    const coreC = currentPalette.core;
-    const outerC = currentPalette.outer;
-    const haloC = currentPalette.halo;
-
-    // 1. Дальнее гравитационное гало
-    const bgGlow = ctx.createRadialGradient(cx, cy, baseR * 0.8, cx, cy, baseR * 4.5);
-    bgGlow.addColorStop(0, rgb(coreC, 0.22));
-    bgGlow.addColorStop(0.35, rgb(outerC, 0.12));
-    bgGlow.addColorStop(0.7, rgb(haloC, 0.04));
-    bgGlow.addColorStop(1, 'rgba(2, 3, 8, 0)');
-    ctx.fillStyle = bgGlow;
-    ctx.beginPath();
-    ctx.arc(cx, cy, baseR * 4.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 2. Искривлённая гравитационная арка (верхняя и нижняя линза как в Интерстелларе)
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(tiltX * 0.35);
-
-    const lensGrad = ctx.createRadialGradient(0, 0, baseR * 0.96, 0, 0, baseR * 1.65);
-    lensGrad.addColorStop(0, rgb(coreC, 0.85));
-    lensGrad.addColorStop(0.3, rgb(outerC, 0.35));
-    lensGrad.addColorStop(1, 'rgba(0,0,0,0)');
-
-    ctx.strokeStyle = lensGrad;
-    ctx.lineWidth = baseR * 0.32;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, baseR * 1.16, baseR * (1.14 + Math.abs(tiltY) * 0.08), 0, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 3. Задняя половина аккреционного диска (за горизонтом событий)
-    const diskTilt = 0.23 + tiltY * 0.14;
-    for (let i = 0; i < diskParticles.length; i++) {
-      const p = diskParticles[i];
-      p.angle += p.speed * (1 + warpSpeed * 6);
-      const sinA = Math.sin(p.angle);
-      if (sinA < 0) {
-        const rx = baseR * p.radiusFactor;
-        const ry = rx * diskTilt;
-        const px = Math.cos(p.angle) * rx;
-        const py = sinA * ry + p.yOffset;
-        const mix = Math.min(1, (p.radiusFactor - 1.18) / 2.2);
-        const col = lerpColor(coreC, outerC, mix);
-        ctx.fillStyle = rgb(col, p.alpha * 0.75);
-        ctx.beginPath();
-        ctx.arc(px, py, p.size, 0, Math.PI * 2);
-        ctx.fill();
+    if (shift) {
+      prog += 0.024;
+      if (prog >= 0.5 && prog - 0.024 < 0.5) {
+        idx = (idx + 1) % modes.length;
+        dName.textContent = modes[idx].d;
+        sName.textContent = modes[idx].s;
       }
+      if (prog >= 1) { prog = 0; shift = false; }
     }
 
-    // 4. Горизонт событий (абсолютно чёрная сфера + фотонное кольцо)
-    ctx.shadowColor = rgb(coreC, 0.9);
-    ctx.shadowBlur = 28;
-    ctx.fillStyle = '#010103';
-    ctx.beginPath();
-    ctx.arc(0, 0, baseR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
+    const boost = shift ? Math.sin(prog * Math.PI) : 0;
+    const m = modes[idx];
+    ang += 0.0055 + boost * 0.048;
+    pulse += 0.018;
+    fVal.textContent = (0.98 + boost * 8.4 + Math.abs(mx) * 0.35).toFixed(2) + ' Hz';
 
-    // Тонкое фотонное кольцо на границе тени
-    ctx.strokeStyle = rgb(coreC, 0.92);
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, 0, baseR * 1.01, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 5. Передняя половина аккреционного диска (перекрывает чёрную дыру спереди)
-    const diskGlow = ctx.createLinearGradient(-baseR * 3.4, 0, baseR * 3.4, 0);
-    diskGlow.addColorStop(0, 'rgba(0,0,0,0)');
-    diskGlow.addColorStop(0.25, rgb(outerC, 0.35));
-    diskGlow.addColorStop(0.5, rgb(coreC, 0.75));
-    diskGlow.addColorStop(0.75, rgb(outerC, 0.35));
-    diskGlow.addColorStop(1, 'rgba(0,0,0,0)');
-
-    ctx.strokeStyle = diskGlow;
-    ctx.lineWidth = baseR * 0.16;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, baseR * 2.35, baseR * 2.35 * diskTilt, 0, 0, Math.PI);
-    ctx.stroke();
-
-    for (let i = 0; i < diskParticles.length; i++) {
-      const p = diskParticles[i];
-      const sinA = Math.sin(p.angle);
-      if (sinA >= 0) {
-        const rx = baseR * p.radiusFactor;
-        const ry = rx * diskTilt;
-        const px = Math.cos(p.angle) * rx;
-        const py = sinA * ry + p.yOffset;
-        const mix = Math.min(1, (p.radiusFactor - 1.18) / 2.2);
-        const col = lerpColor(coreC, outerC, mix);
-        ctx.fillStyle = rgb(col, p.alpha);
-        ctx.beginPath();
-        ctx.arc(px, py, p.size * 1.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.restore();
-  }
-
-  function animate() {
-    // Плавный параллакс
-    mouseX = lerp(mouseX, targetMouseX, 0.05);
-    mouseY = lerp(mouseY, targetMouseY, 0.05);
-
-    // Логика прыжка между галактиками
-    if (isWarping) {
-      warpTimer += 0.016;
-      if (warpTimer < 1.2) {
-        warpSpeed = lerp(warpSpeed, 1, 0.07);
-      } else if (warpTimer < 2.2) {
-        if (Math.abs(warpTimer - 1.25) < 0.02) {
-          galaxyIdx = (galaxyIdx + 1) % GALAXIES.length;
-          sectorEl.textContent = GALAXIES[galaxyIdx].name;
-        }
-        warpSpeed = lerp(warpSpeed, 1, 0.08);
-      } else {
-        warpSpeed = lerp(warpSpeed, 0, 0.05);
-        if (warpSpeed < 0.01) {
-          warpSpeed = 0;
-          isWarping = false;
-          gravEl.textContent = 'STABLE';
-        }
-      }
-    }
-
-    // Плавный переход цветов новой галактики
-    const targetPal = GALAXIES[galaxyIdx];
-    currentPalette.core = lerpColor(currentPalette.core, targetPal.core, 0.04);
-    currentPalette.outer = lerpColor(currentPalette.outer, targetPal.outer, 0.04);
-    currentPalette.halo = lerpColor(currentPalette.halo, targetPal.halo, 0.04);
-
-    // Обновление релятивистского времени
-    relativisticTime = 1 + warpSpeed * 6.8 + (Math.abs(mouseX) + Math.abs(mouseY)) * 0.25;
-    timeEl.textContent = relativisticTime.toFixed(2) + 'x';
-
-    // Очистка с лёгким шлейфом во время варп-прыжка
-    ctx.fillStyle = warpSpeed > 0.05 ? 'rgba(2, 3, 8, 0.28)' : 'rgba(2, 3, 8, 0.85)';
+    ctx.fillStyle = boost > 0.05 ? 'rgba(2,3,8,0.26)' : 'rgba(2,3,8,0.86)';
     ctx.fillRect(0, 0, w, h);
 
-    // Отрисовка 3D-звёзд и туннеля червоточины
-    const speedZ = 1.6 + warpSpeed * 58;
-    const fov = 420;
-
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      const prevZ = s.z;
-      s.z -= speedZ;
-
-      if (s.z <= 5) {
-        s.x = (Math.random() - 0.5) * 2400;
-        s.y = (Math.random() - 0.5) * 2400;
-        s.z = 2000;
+    const spd = 2.2 + boost * 42;
+    for (const p of stars) {
+      const oz = p.z;
+      p.z -= spd;
+      if (p.z <= 20) {
+        p.x = (Math.random() - 0.5) * 1800;
+        p.y = (Math.random() - 0.5) * 1800;
+        p.z = 1400;
         continue;
       }
+      const sc = 360 / (360 + p.z);
+      const px = cx + (p.x + mx * 130) * sc;
+      const py = cy + (p.y + my * 130) * sc;
+      const a = Math.min(0.8, (1400 - p.z) / 1000);
 
-      const sx = cx + ((s.x + mouseX * 180) / s.z) * fov;
-      const sy = cy + ((s.y + mouseY * 180) / s.z) * fov;
-
-      if (sx < -50 || sx > w + 50 || sy < -50 || sy > h + 50) continue;
-
-      const depthAlpha = Math.min(1, (2000 - s.z) / 1400);
-      const starCol = lerpColor([220, 232, 255], currentPalette.halo, s.hueShift * 0.65);
-
-      if (warpSpeed > 0.08) {
-        const px = cx + ((s.x + mouseX * 180) / prevZ) * fov;
-        const py = cy + ((s.y + mouseY * 180) / prevZ) * fov;
-        ctx.strokeStyle = rgb(starCol, depthAlpha * 0.85);
-        ctx.lineWidth = s.size * (1 + warpSpeed * 1.4);
+      if (boost > 0.1) {
+        const osc = 360 / (360 + oz);
+        ctx.strokeStyle = 'rgba(' + m.c2 + ',' + a + ')';
+        ctx.lineWidth = p.s * 1.3;
         ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(sx, sy);
+        ctx.moveTo(cx + (p.x + mx * 130) * osc, cy + (p.y + my * 130) * osc);
+        ctx.lineTo(px, py);
         ctx.stroke();
       } else {
-        ctx.fillStyle = rgb(starCol, depthAlpha);
+        ctx.fillStyle = 'rgba(' + m.c2 + ',' + a + ')';
         ctx.beginPath();
-        ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+        ctx.arc(px, py, p.s, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
-    // Отрисовка чёрной дыры (во время прыжка сжимается и уходит в перспективу)
-    const minDim = Math.min(w, h);
-    const baseRadius = Math.max(46, minDim * 0.13) * (1 - warpSpeed * 0.68);
-    if (baseRadius > 4) {
-      drawBlackHole(baseRadius, mouseX, mouseY);
+    const side = Math.min(w, h);
+    const gr = side * (0.28 + boost * 0.14);
+    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, gr);
+    g.addColorStop(0, 'rgba(' + m.c1 + ',0.22)');
+    g.addColorStop(0.5, 'rgba(' + m.c2 + ',0.07)');
+    g.addColorStop(1, 'rgba(2,3,8,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, gr, 0, Math.PI * 2);
+    ctx.fill();
+
+    const s1 = side * 0.17 * (1 - boost * 0.34);
+    const s2 = s1 * (0.48 + Math.sin(pulse * 1.3) * 0.05);
+    const ax = ang * 0.8 + my * 0.85;
+    const ay = ang * 1.1 + mx * 0.85;
+    const p1 = cube(s1, ax, ay, ang * 0.4);
+    const p2 = cube(s2, -ax * 1.3, -ay * 1.3, ang * 0.4);
+
+    ctx.strokeStyle = 'rgba(' + m.c1 + ',0.26)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(p1[i].x, p1[i].y);
+      ctx.lineTo(p2[i].x, p2[i].y);
+      ctx.stroke();
     }
 
-    requestAnimationFrame(animate);
+    ctx.strokeStyle = 'rgba(' + m.c2 + ',0.72)';
+    ctx.lineWidth = 1.3;
+    for (const e of edges) {
+      const a = p1[+e[0]], b = p1[+e[1]];
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
+    ctx.shadowColor = 'rgb(' + m.c1 + ')';
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = 'rgba(' + m.c1 + ',0.95)';
+    ctx.lineWidth = 1.7;
+    for (const e of edges) {
+      const a = p2[+e[0]], b = p2[+e[1]];
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#fff';
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.arc(p2[i].x, p2[i].y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(loop);
   }
 
   window.addEventListener('resize', resize);
-
-  window.addEventListener('mousemove', (e) => {
-    targetMouseX = (e.clientX / w - 0.5) * 2;
-    targetMouseY = (e.clientY / h - 0.5) * 2;
-  });
-
-  window.addEventListener('touchmove', (e) => {
-    if (e.touches.length > 0) {
-      targetMouseX = (e.touches[0].clientX / w - 0.5) * 2;
-      targetMouseY = (e.touches[0].clientY / h - 0.5) * 2;
-    }
-  }, { passive: true });
-
-  window.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') {
-      e.preventDefault();
-      triggerWarp();
-    }
-  });
-
-  warpBtn.addEventListener('click', triggerWarp);
+  window.addEventListener('mousemove', e => { tx = (e.clientX / w - 0.5) * 2; ty = (e.clientY / h - 0.5) * 2; });
+  window.addEventListener('touchmove', e => { if (e.touches[0]) { tx = (e.touches[0].clientX / w - 0.5) * 2; ty = (e.touches[0].clientY / h - 0.5) * 2; } }, { passive: true });
+  window.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); trigger(); } });
+  btn.addEventListener('click', trigger);
 
   resize();
-  initObjects();
-  animate();
+  loop();
 </script>
 </body>
 </html>
