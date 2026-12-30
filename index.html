@@ -3,462 +3,477 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Магазин Туси — Выпечка и доставка</title>
-  <script src="https://telegram.org"></script>
+  <title>SINGULARITY // by 404</title>
   <style>
-    :root {
-      --bg: var(--tg-theme-bg-color, #f7f4ef);
-      --card: var(--tg-theme-secondary-bg-color, #ffffff);
-      --text: var(--tg-theme-text-color, #2b2118);
-      --hint: var(--tg-theme-hint-color, #7a6a58);
-      --accent: #c85a17;
-      --border: rgba(43, 33, 24, 0.1);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
-
-    /* Водяной знак by 404 */
-    .watermark-badge {
-      position: fixed;
-      top: 10px;
-      right: 12px;
-      z-index: 9999;
-      pointer-events: none;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      color: rgba(255, 255, 255, 0.78);
-      background: rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(4px);
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .watermark-footer {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--hint);
-      opacity: 0.65;
-      margin: 22px 0 8px;
-      letter-spacing: 0.5px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       user-select: none;
+      -webkit-user-select: none;
     }
 
-    header {
-      background: linear-gradient(135deg, #3b2314, #5c361e);
-      color: #fff;
-      padding: 16px 84px 16px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .logo-row { display: flex; align-items: center; gap: 10px; }
-    .logo-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-    }
-    header h1 { font-size: 19px; font-weight: 800; line-height: 1.15; }
-    header p { font-size: 12px; opacity: 0.85; margin-top: 2px; }
-
-    .notice {
-      background: #fff3cd;
-      color: #664d03;
-      padding: 10px 14px;
-      font-size: 12px;
-      border-bottom: 1px solid #ffe69c;
-      line-height: 1.4;
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020308;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      color: #e6ecff;
     }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 14px;
-      background: var(--bg);
-      position: sticky;
-      top: 68px;
-      z-index: 15;
-      scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 7px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .tab.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      font-weight: 600;
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      padding: 0 14px;
+    /* Тонкая виньетка и плёночное зерно */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at center, transparent 42%, rgba(1, 2, 6, 0.88) 100%);
     }
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 12px;
+
+    /* HUD интерфейс */
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      padding: 24px 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
-    .card-emoji { font-size: 32px; margin-bottom: 6px; }
-    .card-title { font-size: 14px; font-weight: 600; line-height: 1.25; }
-    .card-meta { font-size: 11px; color: var(--hint); margin: 4px 0 8px; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; }
-    .price { font-weight: 700; font-size: 15px; }
 
-    .btn-add {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12.5px;
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .telemetry {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(185, 205, 255, 0.55);
+      line-height: 1.7;
+    }
+
+    .telemetry span {
+      color: #ffffff;
       font-weight: 600;
-      cursor: pointer;
-    }
-    .counter {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg);
-      border-radius: 8px;
-      padding: 4px 8px;
-    }
-    .counter button {
-      border: none;
-      background: none;
-      color: var(--accent);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      width: 18px;
     }
 
-    .cart-bar {
-      position: fixed;
-      bottom: 12px;
-      left: 14px;
-      right: 14px;
-      background: var(--accent);
-      color: #fff;
-      padding: 14px 18px;
-      border-radius: 14px;
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      background: rgba(8, 11, 22, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-bottom {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
+      gap: 14px;
+    }
+
+    .warp-btn {
+      pointer-events: auto;
+      background: rgba(12, 16, 30, 0.55);
+      color: #f0f4ff;
+      border: 1px solid rgba(255, 210, 150, 0.35);
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 11.5px;
       font-weight: 600;
-      box-shadow: 0 6px 20px rgba(200, 90, 23, 0.35);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
       cursor: pointer;
-      z-index: 30;
+      backdrop-filter: blur(10px);
+      transition: all 0.35s ease;
+      box-shadow: 0 0 25px rgba(255, 175, 95, 0.12);
     }
-    .cart-bar.hidden { display: none; }
 
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      display: none;
-      align-items: flex-end;
-      z-index: 50;
+    .warp-btn:hover {
+      border-color: rgba(255, 215, 165, 0.85);
+      box-shadow: 0 0 35px rgba(255, 180, 100, 0.35);
+      transform: translateY(-1px);
     }
-    .modal.open { display: flex; }
-    .sheet {
-      background: var(--card);
-      width: 100%;
-      max-height: 85vh;
-      border-radius: 20px 20px 0 0;
-      padding: 18px;
-      overflow-y: auto;
-    }
-    .sheet-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .sheet h2 { font-size: 18px; }
-    .sheet-wm { font-size: 11px; color: var(--hint); font-weight: 600; }
 
-    .cart-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 14px;
+    .warp-btn:active {
+      transform: scale(0.97);
     }
-    .field { margin-top: 12px; }
-    .field label { display: block; font-size: 12px; color: var(--hint); margin-bottom: 4px; }
-    .field input, .field select {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
+
+    .watermark-center {
+      font-size: 11px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.28);
+      font-weight: 600;
     }
-    .submit-btn {
-      width: 100%;
-      margin-top: 16px;
-      padding: 14px;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
+
+    @media (max-width: 600px) {
+      .hud { padding: 16px; }
+      .telemetry { font-size: 10px; letter-spacing: 1.4px; }
+      .warp-btn { padding: 11px 20px; font-size: 10.5px; letter-spacing: 2px; }
     }
   </style>
 </head>
 <body>
 
-<div class="watermark-badge">by 404</div>
+  <canvas id="space"></canvas>
+  <div class="vignette"></div>
 
-<header>
-  <div class="logo-row">
-    <div class="logo-icon">🛍️</div>
-    <div>
-      <h1>Магазин Туси</h1>
-      <p>Свежая выпечка, пироги и пицца</p>
+  <div class="hud">
+    <div class="hud-top">
+      <div class="telemetry">
+        <div>SECTOR: <span id="sectorName">GARGANTUA-01</span></div>
+        <div>TIME DILATION: <span id="timeFactor">1.00x</span></div>
+        <div>GRAVITY WELL: <span id="gravState">STABLE</span></div>
+      </div>
+      <div class="brand-tag">by 404</div>
+    </div>
+
+    <div class="hud-bottom">
+      <button class="warp-btn" id="warpBtn">Прыжок сквозь червоточину</button>
+      <div class="watermark-center">EVENT HORIZON // BY 404</div>
     </div>
   </div>
-</header>
-
-<div class="notice">
-  ⚠️ <b>Важно:</b> Доступен <b>самовывоз</b> и оформление предзаказа. Мини-пирожки — по предзаказу от 10 шт. за 24 ч.
-</div>
-
-<div class="tabs" id="tabs">
-  <div class="tab active" data-cat="all">Все</div>
-  <div class="tab" data-cat="pizza">Пицца (30 см)</div>
-  <div class="tab" data-cat="pies">Пироги</div>
-  <div class="tab" data-cat="charlotte">Шарлотка</div>
-  <div class="tab" data-cat="bakery">Выпечка и фуршет</div>
-</div>
-
-<div class="grid" id="menu"></div>
-
-<div class="watermark-footer">Магазин Туси • developed by 404</div>
-
-<div class="cart-bar hidden" id="cartBar" onclick="openCheckout()">
-  <span id="cartCount">0 товаров</span>
-  <span id="cartTotal">0 ₽ → Оформить</span>
-</div>
-
-<div class="modal" id="checkoutModal" onclick="if(event.target===this) closeCheckout()">
-  <div class="sheet">
-    <div class="sheet-head">
-      <h2>Ваш заказ</h2>
-      <span class="sheet-wm">by 404</span>
-    </div>
-    <div id="cartList"></div>
-
-    <div class="field">
-      <label>Способ получения</label>
-      <select id="deliveryType" onchange="toggleAddress()">
-        <option value="Самовывоз (Магазин Туси)">Самовывоз — Магазин Туси</option>
-        <option value="Доставка курьером">Доставка курьером</option>
-      </select>
-    </div>
-
-    <div class="field" id="addressField" style="display:none;">
-      <label>Адрес доставки</label>
-      <input type="text" id="addressInput" placeholder="Улица, дом, подъезд, квартира" />
-    </div>
-
-    <div class="field">
-      <label>Телефон для подтверждения</label>
-      <input type="tel" id="phoneInput" placeholder="+7 (924) 000-00-00" />
-    </div>
-
-    <div class="field">
-      <label>Способ оплаты</label>
-      <select id="paymentType">
-        <option value="Картой при получении">Картой при получении</option>
-        <option value="Наличными при получении">Наличными при получении</option>
-      </select>
-    </div>
-
-    <button class="submit-btn" onclick="submitOrder()">Отправить заказ в Магазин Туси</button>
-  </div>
-</div>
 
 <script>
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
+  const canvas = document.getElementById('space');
+  const ctx = canvas.getContext('2d');
 
-  const PRODUCTS = [
-    { id: 1, cat: 'pizza', emoji: '🍕', name: 'Пицца Классическая', meta: '560 г • 30 см', price: 464 },
-    { id: 2, cat: 'pizza', emoji: '🍕', name: 'Пицца Охотничья', meta: '550 г • 30 см', price: 472 },
-    { id: 3, cat: 'pizza', emoji: '🍕', name: 'Пицца По-Флорентийски', meta: '520 г • 30 см', price: 472 },
-    { id: 4, cat: 'pizza', emoji: '🍕', name: 'Пицца Карбонара', meta: '500 г • 30 см', price: 512 },
-    { id: 5, cat: 'pizza', emoji: '🍕', name: 'Пицца Жульен', meta: '550 г • 30 см', price: 472 },
+  const sectorEl = document.getElementById('sectorName');
+  const timeEl = document.getElementById('timeFactor');
+  const gravEl = document.getElementById('gravState');
+  const warpBtn = document.getElementById('warpBtn');
 
-    { id: 6, cat: 'pies', emoji: '🥧', name: 'Пирог с творогом и персиком', meta: '850 г • 30 см', price: 798 },
-    { id: 7, cat: 'pies', emoji: '🥧', name: 'Пирог с вишней', meta: '750 г • 30 см', price: 768 },
-    { id: 8, cat: 'pies', emoji: '🥧', name: 'Пирог с ветчиной, сыром и луком', meta: '1000 г • 30 см', price: 830 },
-    { id: 9, cat: 'pies', emoji: '🥧', name: 'Пирог с яблоком и брусникой', meta: '1000 г • 30 см', price: 710 },
-    { id: 10, cat: 'pies', emoji: '🥧', name: 'Пирог мясной', meta: '800 г • 30 см', price: 880 },
-    { id: 11, cat: 'pies', emoji: '🥧', name: 'Осетинский пирог с мясом', meta: '750 г • 30 см', price: 700 },
+  let w, h, cx, cy, dpr;
 
-    { id: 12, cat: 'charlotte', emoji: '🍫', name: 'Шарлотка шоколадная с ягодами', meta: '1100 г', price: 854 },
-    { id: 13, cat: 'charlotte', emoji: '🍒', name: 'Шарлотка шоколадная с вишней', meta: '600 г', price: 672 },
-    { id: 14, cat: 'charlotte', emoji: '🍊', name: 'Пирог с апельсинами', meta: '500 г', price: 496 },
-    { id: 15, cat: 'charlotte', emoji: '🍏', name: 'Шарлотка с яблоками', meta: '1100 г', price: 759 },
-    { id: 16, cat: 'charlotte', emoji: '🍋', name: 'Шарлотка цитрусовая', meta: '1100 г', price: 854 },
-
-    { id: 17, cat: 'bakery', emoji: '🍰', name: 'Торт Наполеон', meta: '500 г', price: 516 },
-    { id: 18, cat: 'bakery', emoji: '🥐', name: 'Бриошь «Буржуа» Карамель', meta: '290 г', price: 298 },
-    { id: 19, cat: 'bakery', emoji: '🍯', name: 'Медовик «Рыжик»', meta: '650 г', price: 509 },
-    { id: 20, cat: 'bakery', emoji: '☕', name: 'Десерт «Тирамису»', meta: '145 г', price: 238 },
-    { id: 21, cat: 'bakery', emoji: '🥟', name: 'Мини-пирожок с яблоком (от 10 шт)', meta: '50 г • предзаказ 24ч', price: 60 },
-    { id: 22, cat: 'bakery', emoji: '🥟', name: 'Мини-пирожок с мясом (от 10 шт)', meta: '50 г • предзаказ 24ч', price: 70 }
+  const GALAXIES = [
+    { name: 'GARGANTUA-01', core:, outer:, halo: [120, 155, 255] },
+    { name: 'ANDROMEDA-IX', core:, outer:, halo: [185, 115, 255] },
+    { name: 'MILLER-ORBIT', core:, outer:, halo: [80, 140, 210] },
+    { name: 'EDMUNDS-VOID', core:, outer:, halo: [110, 85, 215] },
+    { name: 'TESSERACT-404', core:, outer:, halo: [165, 145, 255] }
   ];
 
-  let currentCat = 'all';
-  const cart = {};
+  let galaxyIdx = 0;
+  let currentPalette = JSON.parse(JSON.stringify(GALAXIES[0]));
 
-  function renderMenu() {
-    const container = document.getElementById('menu');
-    const filtered = currentCat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === currentCat);
+  // Параметры мыши и параллакса
+  let mouseX = 0, mouseY = 0;
+  let targetMouseX = 0, targetMouseY = 0;
 
-    container.innerHTML = filtered.map(p => {
-      const qty = cart[p.id] || 0;
-      const controlHtml = qty === 0
-        ? '<button class="btn-add" onclick="changeQty(' + p.id + ', 1)">+ В корзину</button>'
-        : '<div class="counter"><button onclick="changeQty(' + p.id + ', -1)">−</button><span>' + qty + '</span><button onclick="changeQty(' + p.id + ', 1)">+</button></div>';
+  // Параметры гиперпрыжка
+  let warpSpeed = 0;      // 0..1
+  let isWarping = false;
+  let warpTimer = 0;
+  let relativisticTime = 1.0;
 
-      return '<div class="card">' +
-        '<div>' +
-          '<div class="card-emoji">' + p.emoji + '</div>' +
-          '<div class="card-title">' + p.name + '</div>' +
-          '<div class="card-meta">' + p.meta + '</div>' +
-        '</div>' +
-        '<div class="card-footer">' +
-          '<span class="price">' + p.price + ' ₽</span>' +
-          controlHtml +
-        '</div>' +
-      '</div>';
-    }).join('');
+  // Звёзды глубокого космоса (3D-туннель)
+  const STAR_COUNT = 650;
+  const stars = [];
+
+  // Частицы аккреционного диска
+  const DISK_COUNT = 520;
+  const diskParticles = [];
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = w / 2;
+    cy = h / 2;
   }
 
-  function changeQty(id, delta) {
-    cart[id] = (cart[id] || 0) + delta;
-    if (cart[id] <= 0) delete cart[id];
-    renderMenu();
-    updateCartBar();
+  function initObjects() {
+    stars.length = 0;
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push({
+        x: (Math.random() - 0.5) * 2400,
+        y: (Math.random() - 0.5) * 2400,
+        z: Math.random() * 2000 + 50,
+        size: Math.random() * 1.7 + 0.3,
+        hueShift: Math.random()
+      });
+    }
+
+    diskParticles.length = 0;
+    for (let i = 0; i < DISK_COUNT; i++) {
+      const band = Math.pow(Math.random(), 1.4);
+      diskParticles.push({
+        angle: Math.random() * Math.PI * 2,
+        radiusFactor: 1.18 + band * 2.35,
+        speed: (0.004 + (1 - band) * 0.014) * (Math.random() > 0.1 ? 1 : -1),
+        size: Math.random() * 2.1 + 0.5,
+        alpha: 0.25 + (1 - band) * 0.65,
+        yOffset: (Math.random() - 0.5) * 8
+      });
+    }
   }
 
-  function updateCartBar() {
-    let count = 0;
-    let total = 0;
-    for (const [id, qty] of Object.entries(cart)) {
-      const item = PRODUCTS.find(p => p.id == id);
-      if (item) {
-        count += qty;
-        total += item.price * qty;
+  function triggerWarp() {
+    if (isWarping) return;
+    isWarping = true;
+    warpTimer = 0;
+    gravEl.textContent = 'WORMHOLE FOLD';
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * t;
+  }
+
+  function lerpColor(c1, c2, t) {
+    return [
+      Math.round(lerp(c1[0], c2[0], t)),
+      Math.round(lerp(c1[1], c2[1], t)),
+      Math.round(lerp(c1[2], c2[2], t))
+    ];
+  }
+
+  function rgb(arr, a = 1) {
+    return 'rgba(' + arr[0] + ',' + arr[1] + ',' + arr[2] + ',' + a + ')';
+  }
+
+  function drawBlackHole(baseR, tiltX, tiltY) {
+    const coreC = currentPalette.core;
+    const outerC = currentPalette.outer;
+    const haloC = currentPalette.halo;
+
+    // 1. Дальнее гравитационное гало
+    const bgGlow = ctx.createRadialGradient(cx, cy, baseR * 0.8, cx, cy, baseR * 4.5);
+    bgGlow.addColorStop(0, rgb(coreC, 0.22));
+    bgGlow.addColorStop(0.35, rgb(outerC, 0.12));
+    bgGlow.addColorStop(0.7, rgb(haloC, 0.04));
+    bgGlow.addColorStop(1, 'rgba(2, 3, 8, 0)');
+    ctx.fillStyle = bgGlow;
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR * 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Искривлённая гравитационная арка (верхняя и нижняя линза как в Интерстелларе)
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tiltX * 0.35);
+
+    const lensGrad = ctx.createRadialGradient(0, 0, baseR * 0.96, 0, 0, baseR * 1.65);
+    lensGrad.addColorStop(0, rgb(coreC, 0.85));
+    lensGrad.addColorStop(0.3, rgb(outerC, 0.35));
+    lensGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+    ctx.strokeStyle = lensGrad;
+    ctx.lineWidth = baseR * 0.32;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, baseR * 1.16, baseR * (1.14 + Math.abs(tiltY) * 0.08), 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 3. Задняя половина аккреционного диска (за горизонтом событий)
+    const diskTilt = 0.23 + tiltY * 0.14;
+    for (let i = 0; i < diskParticles.length; i++) {
+      const p = diskParticles[i];
+      p.angle += p.speed * (1 + warpSpeed * 6);
+      const sinA = Math.sin(p.angle);
+      if (sinA < 0) {
+        const rx = baseR * p.radiusFactor;
+        const ry = rx * diskTilt;
+        const px = Math.cos(p.angle) * rx;
+        const py = sinA * ry + p.yOffset;
+        const mix = Math.min(1, (p.radiusFactor - 1.18) / 2.2);
+        const col = lerpColor(coreC, outerC, mix);
+        ctx.fillStyle = rgb(col, p.alpha * 0.75);
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
-    const bar = document.getElementById('cartBar');
-    if (count === 0) {
-      bar.classList.add('hidden');
-    } else {
-      bar.classList.remove('hidden');
-      document.getElementById('cartCount').textContent = 'В корзине: ' + count + ' шт.';
-      document.getElementById('cartTotal').textContent = total + ' ₽ → Оформить';
+
+    // 4. Горизонт событий (абсолютно чёрная сфера + фотонное кольцо)
+    ctx.shadowColor = rgb(coreC, 0.9);
+    ctx.shadowBlur = 28;
+    ctx.fillStyle = '#010103';
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Тонкое фотонное кольцо на границе тени
+    ctx.strokeStyle = rgb(coreC, 0.92);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR * 1.01, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 5. Передняя половина аккреционного диска (перекрывает чёрную дыру спереди)
+    const diskGlow = ctx.createLinearGradient(-baseR * 3.4, 0, baseR * 3.4, 0);
+    diskGlow.addColorStop(0, 'rgba(0,0,0,0)');
+    diskGlow.addColorStop(0.25, rgb(outerC, 0.35));
+    diskGlow.addColorStop(0.5, rgb(coreC, 0.75));
+    diskGlow.addColorStop(0.75, rgb(outerC, 0.35));
+    diskGlow.addColorStop(1, 'rgba(0,0,0,0)');
+
+    ctx.strokeStyle = diskGlow;
+    ctx.lineWidth = baseR * 0.16;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, baseR * 2.35, baseR * 2.35 * diskTilt, 0, 0, Math.PI);
+    ctx.stroke();
+
+    for (let i = 0; i < diskParticles.length; i++) {
+      const p = diskParticles[i];
+      const sinA = Math.sin(p.angle);
+      if (sinA >= 0) {
+        const rx = baseR * p.radiusFactor;
+        const ry = rx * diskTilt;
+        const px = Math.cos(p.angle) * rx;
+        const py = sinA * ry + p.yOffset;
+        const mix = Math.min(1, (p.radiusFactor - 1.18) / 2.2);
+        const col = lerpColor(coreC, outerC, mix);
+        ctx.fillStyle = rgb(col, p.alpha);
+        ctx.beginPath();
+        ctx.arc(px, py, p.size * 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
+    ctx.restore();
   }
 
-  function openCheckout() {
-    const list = document.getElementById('cartList');
-    let total = 0;
-    list.innerHTML = Object.entries(cart).map(([id, qty]) => {
-      const item = PRODUCTS.find(p => p.id == id);
-      const sum = item.price * qty;
-      total += sum;
-      return '<div class="cart-item"><span>' + item.name + ' × ' + qty + '</span><b>' + sum + ' ₽</b></div>';
-    }).join('') + '<div class="cart-item"><b>Итого:</b><b>' + total + ' ₽</b></div>';
+  function animate() {
+    // Плавный параллакс
+    mouseX = lerp(mouseX, targetMouseX, 0.05);
+    mouseY = lerp(mouseY, targetMouseY, 0.05);
 
-    document.getElementById('checkoutModal').classList.add('open');
-  }
-
-  function closeCheckout() {
-    document.getElementById('checkoutModal').classList.remove('open');
-  }
-
-  function toggleAddress() {
-    const val = document.getElementById('deliveryType').value;
-    document.getElementById('addressField').style.display = val.includes('Доставка') ? 'block' : 'none';
-  }
-
-  function submitOrder() {
-    const phone = document.getElementById('phoneInput').value.trim();
-    if (!phone) {
-      alert('Укажите номер телефона');
-      return;
+    // Логика прыжка между галактиками
+    if (isWarping) {
+      warpTimer += 0.016;
+      if (warpTimer < 1.2) {
+        warpSpeed = lerp(warpSpeed, 1, 0.07);
+      } else if (warpTimer < 2.2) {
+        if (Math.abs(warpTimer - 1.25) < 0.02) {
+          galaxyIdx = (galaxyIdx + 1) % GALAXIES.length;
+          sectorEl.textContent = GALAXIES[galaxyIdx].name;
+        }
+        warpSpeed = lerp(warpSpeed, 1, 0.08);
+      } else {
+        warpSpeed = lerp(warpSpeed, 0, 0.05);
+        if (warpSpeed < 0.01) {
+          warpSpeed = 0;
+          isWarping = false;
+          gravEl.textContent = 'STABLE';
+        }
+      }
     }
 
-    const items = Object.entries(cart).map(([id, qty]) => {
-      const p = PRODUCTS.find(x => x.id == id);
-      return { name: p.name, qty, price: p.price };
-    });
+    // Плавный переход цветов новой галактики
+    const targetPal = GALAXIES[galaxyIdx];
+    currentPalette.core = lerpColor(currentPalette.core, targetPal.core, 0.04);
+    currentPalette.outer = lerpColor(currentPalette.outer, targetPal.outer, 0.04);
+    currentPalette.halo = lerpColor(currentPalette.halo, targetPal.halo, 0.04);
 
-    const payload = {
-      shop: 'Магазин Туси',
-      dev: 'by 404',
-      items,
-      delivery: document.getElementById('deliveryType').value,
-      address: document.getElementById('addressInput').value.trim(),
-      phone,
-      payment: document.getElementById('paymentType').value
-    };
+    // Обновление релятивистского времени
+    relativisticTime = 1 + warpSpeed * 6.8 + (Math.abs(mouseX) + Math.abs(mouseY)) * 0.25;
+    timeEl.textContent = relativisticTime.toFixed(2) + 'x';
 
-    if (tg) {
-      tg.sendData(JSON.stringify(payload));
-    } else {
-      alert('Заказ сформирован (тест вне Telegram):\n' + JSON.stringify(payload, null, 2));
+    // Очистка с лёгким шлейфом во время варп-прыжка
+    ctx.fillStyle = warpSpeed > 0.05 ? 'rgba(2, 3, 8, 0.28)' : 'rgba(2, 3, 8, 0.85)';
+    ctx.fillRect(0, 0, w, h);
+
+    // Отрисовка 3D-звёзд и туннеля червоточины
+    const speedZ = 1.6 + warpSpeed * 58;
+    const fov = 420;
+
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const prevZ = s.z;
+      s.z -= speedZ;
+
+      if (s.z <= 5) {
+        s.x = (Math.random() - 0.5) * 2400;
+        s.y = (Math.random() - 0.5) * 2400;
+        s.z = 2000;
+        continue;
+      }
+
+      const sx = cx + ((s.x + mouseX * 180) / s.z) * fov;
+      const sy = cy + ((s.y + mouseY * 180) / s.z) * fov;
+
+      if (sx < -50 || sx > w + 50 || sy < -50 || sy > h + 50) continue;
+
+      const depthAlpha = Math.min(1, (2000 - s.z) / 1400);
+      const starCol = lerpColor([220, 232, 255], currentPalette.halo, s.hueShift * 0.65);
+
+      if (warpSpeed > 0.08) {
+        const px = cx + ((s.x + mouseX * 180) / prevZ) * fov;
+        const py = cy + ((s.y + mouseY * 180) / prevZ) * fov;
+        ctx.strokeStyle = rgb(starCol, depthAlpha * 0.85);
+        ctx.lineWidth = s.size * (1 + warpSpeed * 1.4);
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = rgb(starCol, depthAlpha);
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
+    // Отрисовка чёрной дыры (во время прыжка сжимается и уходит в перспективу)
+    const minDim = Math.min(w, h);
+    const baseRadius = Math.max(46, minDim * 0.13) * (1 - warpSpeed * 0.68);
+    if (baseRadius > 4) {
+      drawBlackHole(baseRadius, mouseX, mouseY);
+    }
+
+    requestAnimationFrame(animate);
   }
 
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      currentCat = tab.dataset.cat;
-      renderMenu();
-    });
+  window.addEventListener('resize', resize);
+
+  window.addEventListener('mousemove', (e) => {
+    targetMouseX = (e.clientX / w - 0.5) * 2;
+    targetMouseY = (e.clientY / h - 0.5) * 2;
   });
 
-  renderMenu();
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 0) {
+      targetMouseX = (e.touches[0].clientX / w - 0.5) * 2;
+      targetMouseY = (e.touches[0].clientY / h - 0.5) * 2;
+    }
+  }, { passive: true });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      triggerWarp();
+    }
+  });
+
+  warpBtn.addEventListener('click', triggerWarp);
+
+  resize();
+  initObjects();
+  animate();
 </script>
 </body>
 </html>
