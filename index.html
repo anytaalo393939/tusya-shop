@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tesseract — by 404</title>
+  <title>TUSYASTELLAR — by 404</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,78 +13,155 @@
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
+
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #020308;
+      background: #04050a;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       color: #f5f5f7;
       -webkit-font-smoothing: antialiased;
     }
-    canvas {
-      position: fixed;
-      inset: 0;
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 24px;
+      background: radial-gradient(circle at 78% 48%, var(--bg-glow, rgba(255, 210, 145, 0.16)) 0%, #060812 45%, #020307 100%);
+      transition: background 1.2s ease;
+    }
+
+    /* Верхняя панель */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .sector-pill {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.55);
+    }
+
+    .sector-pill b {
+      color: #f5f5f7;
+      font-weight: 600;
+    }
+
+    .badge-404 {
+      background: rgba(28, 28, 36, 0.45);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    /* Киношный заголовок TUSYASTELLAR */
+    .poster-head {
+      text-align: center;
+      z-index: 10;
+      margin-top: -6px;
+    }
+
+    .sub-kicker {
+      font-size: 9px;
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.42);
+      margin-bottom: 8px;
+    }
+
+    .main-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(22px, 5vw, 40px);
+      font-weight: 400;
+      letter-spacing: 0.36em;
+      padding-left: 0.36em;
+      color: #ffffff;
+      text-shadow: 0 0 28px rgba(255, 225, 180, 0.35);
+    }
+
+    /* Центральная векторная иллюстрация */
+    .art-wrap {
+      position: relative;
+      width: min(92vw, 760px);
+      aspect-ratio: 16 / 9;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: #05060d;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      z-index: 5;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .art-wrap.warping {
+      transform: scale(0.96);
+    }
+
+    svg {
       width: 100%;
       height: 100%;
       display: block;
     }
-    .vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at center, transparent 36%, rgba(2, 3, 8, 0.92) 100%);
+
+    .layer {
+      transition: transform 0.25s ease-out;
+      will-change: transform;
     }
-    .hud {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      padding: 26px 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+
+    /* Плавное парение кошки */
+    @keyframes floatCat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
+
+    @keyframes pulseStar {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
     }
-    .stats {
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      line-height: 1.7;
-      color: rgba(245, 245, 247, 0.45);
-      font-variant-numeric: tabular-nums;
+
+    .cat-float {
+      animation: floatCat 5.5s ease-in-out infinite;
     }
-    .stats b {
-      color: rgba(245, 245, 247, 0.92);
-      font-weight: 500;
+
+    .sun-pulse {
+      transform-origin: 640px 210px;
+      animation: pulseStar 4.2s ease-in-out infinite;
     }
-    .pill {
-      background: rgba(30, 30, 38, 0.45);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-    }
-    .bottom {
+
+    /* Нижняя панель с кнопкой Apple-style */
+    .bottom-bar {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 14px;
+      z-index: 10;
     }
+
     .btn {
-      pointer-events: auto;
       appearance: none;
       -webkit-appearance: none;
       outline: none;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(36, 36, 44, 0.5);
+      background: rgba(34, 34, 42, 0.5);
       backdrop-filter: blur(28px) saturate(190%);
       -webkit-backdrop-filter: blur(28px) saturate(190%);
       color: #f5f5f7;
@@ -97,215 +174,235 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.24);
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
     }
+
     .btn:focus, .btn:active { outline: none; }
+
     .btn:active {
       transform: scale(0.95);
       background: rgba(255, 255, 255, 0.14);
     }
-    .wm {
+
+    .wm-bottom {
       font-size: 10.5px;
       letter-spacing: 0.28em;
       text-transform: uppercase;
-      color: rgba(245, 245, 247, 0.26);
+      color: rgba(245, 245, 247, 0.28);
+    }
+
+    @media (max-width: 600px) {
+      .scene { padding: 20px 16px; }
+      .art-wrap { border-radius: 20px; }
+      .main-title { letter-spacing: 0.22em; padding-left: 0.22em; }
     }
   </style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <div class="vignette"></div>
-  <div class="hud">
-    <div class="top">
-      <div class="stats">
-        <div>DIMENSION · <b id="dName">5D Tesseract</b></div>
-        <div>FREQUENCY · <b id="fVal">0.98 Hz</b></div>
-        <div>SECTOR · <b id="sName">Gargantua</b></div>
-      </div>
-      <div class="pill">by 404</div>
+  <div class="scene" id="scene">
+    <div class="top-bar">
+      <div class="sector-pill">SECTOR · <b id="sectorLabel">TUSYA-01</b></div>
+      <div class="badge-404">by 404</div>
     </div>
-    <div class="bottom">
-      <button type="button" class="btn" id="btn">Сдвинуть измерение</button>
-      <div class="wm">Designed by 404</div>
+
+    <div class="poster-head">
+      <div class="sub-kicker">FROM THE COSMIC ARCHIVE</div>
+      <h1 class="main-title">TUSYASTELLAR</h1>
+    </div>
+
+    <div class="art-wrap" id="artWrap">
+      <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <!-- Свечение звезды справа -->
+          <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+            <stop offset="18%" stop-color="#fff4d6" stop-opacity="0.92" />
+            <stop offset="45%" stop-color="var(--rim-color, #ffbe6b)" stop-opacity="0.32" />
+            <stop offset="100%" stop-color="#05060d" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Радужное гало слева как на фото -->
+          <radialGradient id="rainbowHalo" cx="38%" cy="52%" r="48%">
+            <stop offset="0%" stop-color="#ff9e6d" stop-opacity="0.22" />
+            <stop offset="35%" stop-color="#a67cff" stop-opacity="0.16" />
+            <stop offset="68%" stop-color="#5ce1e6" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#05060d" stop-opacity="0" />
+          </radialGradient>
+
+          <!-- Линейный световой луч от кошки к звезде -->
+          <linearGradient id="dustBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stop-color="var(--rim-color, #ffbe6b)" stop-opacity="0.55" />
+            <stop offset="60%" stop-color="#ffffff" stop-opacity="0.25" />
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <!-- Фон космоса -->
+        <rect width="800" height="450" fill="#05060d" />
+        <ellipse cx="290" cy="235" rx="260" ry="210" fill="url(#rainbowHalo)" />
+
+        <!-- Слой 1: Рисованные мульт-звёзды и орбиты -->
+        <g class="layer" id="layerStars" stroke-linecap="round">
+          <circle cx="95" cy="75" r="2" fill="#fff" opacity="0.8" />
+          <circle cx="180" cy="120" r="1.4" fill="#a8c7ff" opacity="0.7" />
+          <circle cx="245" cy="58" r="2.2" fill="#ffd996" opacity="0.85" />
+          <circle cx="490" cy="82" r="1.8" fill="#fff" opacity="0.75" />
+          <circle cx="545" cy="135" r="1.3" fill="#c2a8ff" opacity="0.6" />
+          <circle cx="725" cy="70" r="2" fill="#fff" opacity="0.8" />
+          <circle cx="145" cy="365" r="1.6" fill="#fff" opacity="0.55" />
+          <circle cx="520" cy="380" r="2.1" fill="#ffd996" opacity="0.65" />
+
+          <!-- Рисованные 4-лучевые звёздочки -->
+          <path d="M135 165 L138 175 L148 178 L138 181 L135 191 L132 181 L122 178 L132 175 Z" fill="#fff" opacity="0.75" />
+          <path d="M510 55 L512 62 L519 64 L512 66 L510 73 L508 66 L501 64 L508 62 Z" fill="#ffe3b3" opacity="0.85" />
+          <path d="M735 330 L737 338 L745 340 L737 342 L735 350 L733 342 L725 340 L733 338 Z" fill="#a8d8ff" opacity="0.7" />
+
+          <!-- Тонкие абстрактные дуги-орбиты -->
+          <path d="M -40 310 Q 360 190 840 270" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.2" stroke-dasharray="6 8" />
+          <path d="M 180 -20 Q 430 230 290 480" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+        </g>
+
+        <!-- Слой 2: Яркое солнце / сингулярность справа -->
+        <g class="layer" id="layerSun">
+          <g class="sun-pulse">
+            <circle cx="640" cy="210" r="165" fill="url(#sunGlow)" />
+            <!-- Мульт-лучи -->
+            <line x1="530" y1="210" x2="750" y2="210" stroke="rgba(255,245,220,0.35)" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="640" y1="100" x2="640" y2="320" stroke="rgba(255,245,220,0.35)" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="575" y1="145" x2="705" y2="275" stroke="rgba(255,220,170,0.22)" stroke-width="1.2" stroke-linecap="round" />
+            <line x1="705" y1="145" x2="575" y2="275" stroke="rgba(255,220,170,0.22)" stroke-width="1.2" stroke-linecap="round" />
+            <circle cx="640" cy="210" r="32" fill="#ffffff" />
+          </g>
+        </g>
+
+        <!-- Слой 3: Радужный кристалл-блик слева (как на исходнике) -->
+        <g class="layer" id="layerFlare">
+          <circle cx="112" cy="222" r="22" fill="rgba(130, 110, 255, 0.16)" />
+          <circle cx="112" cy="222" r="12" fill="none" stroke="#ff7eb3" stroke-width="2" opacity="0.85" />
+          <circle cx="112" cy="222" r="8" fill="none" stroke="#65d6ff" stroke-width="1.8" opacity="0.9" />
+          <path d="M112 204 L115 219 L130 222 L115 225 L112 240 L109 225 L94 222 L109 219 Z" fill="#ffffff" opacity="0.92" />
+        </g>
+
+        <!-- Слой 4: Векторный мульт-силуэт Туси в профиль (по фото) -->
+        <g class="layer" id="layerCat">
+          <g class="cat-float">
+            <!-- Луч космической пыли от носа к звезде -->
+            <path d="M 432 232 Q 520 222 615 212" fill="none" stroke="url(#dustBeam)" stroke-width="6" stroke-linecap="round" opacity="0.65" />
+            <circle cx="468" cy="226" r="1.6" fill="#fff" opacity="0.8" />
+            <circle cx="505" cy="222" r="1.2" fill="#ffe0a3" opacity="0.7" />
+            <circle cx="548" cy="217" r="1.8" fill="#fff" opacity="0.65" />
+
+            <!-- Мягкое контровое свечение за кошкой -->
+            <ellipse cx="365" cy="245" rx="75" ry="95" fill="var(--rim-color, #ffbe6b)" opacity="0.12" />
+
+            <!-- Основной тёмный силуэт головы, ушей и спины Туси -->
+            <path d="
+              M 255 450
+              C 265 360, 285 280, 315 215
+              L 310 152
+              C 310 144, 318 142, 324 148
+              L 354 176
+              C 366 173, 378 175, 388 180
+              L 402 156
+              C 406 149, 414 151, 414 159
+              L 414 195
+              C 424 205, 430 218, 432 228
+              C 436 233, 434 240, 428 243
+              C 427 251, 421 257, 412 260
+              C 405 274, 418 288, 455 298
+              C 510 314, 575 345, 635 450
+              Z"
+              fill="#07080f"
+            />
+
+            <!-- Золотистый контровый свет по контуру профиля (как на исходном фото) -->
+            <path d="
+              M 312 152
+              L 354 176
+              C 366 173, 378 175, 388 180
+              L 404 156
+              L 414 195
+              C 424 205, 430 218, 432 228
+              C 436 233, 434 240, 428 243
+              C 427 251, 421 257, 412 260
+              C 405 274, 418 288, 455 298
+              C 495 310, 540 330, 585 385"
+              fill="none"
+              stroke="var(--rim-color, #ffbe6b)"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.92"
+            />
+
+            <!-- Внутренний пушок в ушке и блик глаза -->
+            <path d="M 326 164 L 346 182" stroke="var(--rim-color, #ffbe6b)" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+            <path d="M 404 206 Q 411 204 415 209" fill="none" stroke="var(--rim-color, #ffbe6b)" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+
+            <!-- Тонкие светящиеся усы Туси -->
+            <path d="M 424 244 Q 452 248 474 260" fill="none" stroke="var(--rim-color, #ffbe6b)" stroke-width="1.1" stroke-linecap="round" opacity="0.7" />
+            <path d="M 422 248 Q 448 256 468 272" fill="none" stroke="var(--rim-color, #ffbe6b)" stroke-width="1" stroke-linecap="round" opacity="0.55" />
+            <path d="M 419 252 Q 442 264 458 282" fill="none" stroke="var(--rim-color, #ffbe6b)" stroke-width="0.9" stroke-linecap="round" opacity="0.4" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="bottom-bar">
+      <button type="button" class="btn" id="jumpBtn">Сменить галактику</button>
+      <div class="wm-bottom">Designed by 404</div>
     </div>
   </div>
 
 <script>
-  const c = document.getElementById('c');
-  const ctx = c.getContext('2d');
-  const dName = document.getElementById('dName');
-  const fVal = document.getElementById('fVal');
-  const sName = document.getElementById('sName');
-  const btn = document.getElementById('btn');
+  const scene = document.getElementById('scene');
+  const artWrap = document.getElementById('artWrap');
+  const sectorLabel = document.getElementById('sectorLabel');
+  const jumpBtn = document.getElementById('jumpBtn');
 
-  let w = 0, h = 0, cx = 0, cy = 0;
-  let mx = 0, my = 0, tx = 0, ty = 0;
-  let ang = 0, pulse = 0, shift = false, prog = 0, idx = 0;
+  const layerStars = document.getElementById('layerStars');
+  const layerSun = document.getElementById('layerSun');
+  const layerFlare = document.getElementById('layerFlare');
+  const layerCat = document.getElementById('layerCat');
 
-  const modes = [
-    { d: '5D Tesseract', s: 'Gargantua', c1: '255,192,122', c2: '125,175,255' },
-    { d: '4D Wormhole', s: 'Andromeda IX', c1: '180,140,255', c2: '105,215,255' },
-    { d: '6D Singularity', s: 'Miller Orbit', c1: '120,205,255', c2: '185,155,255' },
-    { d: '0D Horizon', s: 'Deep Void', c1: '255,145,175', c2: '140,165,255' }
+  const worlds = [
+    { name: 'TUSYA-01', rim: '#ffbe6b', glow: 'rgba(255, 190, 107, 0.18)' },
+    { name: 'ANDROMEDA-CAT', rim: '#b892ff', glow: 'rgba(184, 146, 255, 0.18)' },
+    { name: 'MILLER-WAVE', rim: '#70d6ff', glow: 'rgba(112, 214, 255, 0.18)' },
+    { name: 'VOID-404', rim: '#ff8fab', glow: 'rgba(255, 143, 171, 0.18)' }
   ];
 
-  const stars = Array.from({ length: 220 }, () => ({
-    x: (Math.random() - 0.5) * 1800,
-    y: (Math.random() - 0.5) * 1800,
-    z: Math.random() * 1400 + 80,
-    s: Math.random() * 1.6 + 0.4
-  }));
+  let idx = 0;
 
-  const edges = '01,12,23,30,45,56,67,74,04,15,26,37'.split(',');
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    c.width = w * dpr;
-    c.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cx = w / 2;
-    cy = h / 2;
+  function switchGalaxy() {
+    jumpBtn.blur();
+    artWrap.classList.add('warping');
+    setTimeout(function() {
+      idx = (idx + 1) % worlds.length;
+      const w = worlds[idx];
+      sectorLabel.textContent = w.name;
+      document.documentElement.style.setProperty('--rim-color', w.rim);
+      scene.style.setProperty('--bg-glow', w.glow);
+      artWrap.classList.remove('warping');
+    }, 260);
   }
 
-  function cube(s, ax, ay, az) {
-    const pts = [];
-    for (let i = 0; i < 8; i++) {
-      let x = (i & 1 ? 1 : -1) * s;
-      let y = (i & 2 ? 1 : -1) * s;
-      let z = (i & 4 ? 1 : -1) * s;
-      let y1 = y * Math.cos(ax) - z * Math.sin(ax);
-      let z1 = y * Math.sin(ax) + z * Math.cos(ax);
-      let x2 = x * Math.cos(ay) + z1 * Math.sin(ay);
-      let z2 = -x * Math.sin(ay) + z1 * Math.cos(ay);
-      let x3 = x2 * Math.cos(az) - y1 * Math.sin(az);
-      let y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
-      const sc = 460 / (460 + z2);
-      pts.push({ x: cx + x3 * sc, y: cy + y3 * sc });
-    }
-    return pts;
+  function handleMove(clientX, clientY) {
+    const nx = (clientX / window.innerWidth - 0.5) * 2;
+    const ny = (clientY / window.innerHeight - 0.5) * 2;
+    layerStars.style.transform = 'translate(' + (-nx * 10) + 'px,' + (-ny * 8) + 'px)';
+    layerSun.style.transform = 'translate(' + (-nx * 16) + 'px,' + (-ny * 12) + 'px)';
+    layerFlare.style.transform = 'translate(' + (nx * 18) + 'px,' + (ny * 14) + 'px)';
+    layerCat.style.transform = 'translate(' + (nx * 8) + 'px,' + (ny * 6) + 'px)';
   }
 
-  function trigger() {
-    btn.blur();
-    if (!shift) { shift = true; prog = 0; }
-  }
-
-  function loop() {
-    mx += (tx - mx) * 0.045;
-    my += (ty - my) * 0.045;
-
-    if (shift) {
-      prog += 0.024;
-      if (prog >= 0.5 && prog - 0.024 < 0.5) {
-        idx = (idx + 1) % modes.length;
-        dName.textContent = modes[idx].d;
-        sName.textContent = modes[idx].s;
-      }
-      if (prog >= 1) { prog = 0; shift = false; }
+  jumpBtn.addEventListener('click', switchGalaxy);
+  window.addEventListener('mousemove', function(e) {
+    handleMove(e.clientX, e.clientY);
+  });
+  window.addEventListener('touchmove', function(e) {
+    if (e.touches && e.touches[0]) {
+      handleMove(e.touches[0].clientX, e.touches[0].clientY);
     }
-
-    const boost = shift ? Math.sin(prog * Math.PI) : 0;
-    const m = modes[idx];
-    ang += 0.0055 + boost * 0.048;
-    pulse += 0.018;
-    fVal.textContent = (0.98 + boost * 8.4 + Math.abs(mx) * 0.35).toFixed(2) + ' Hz';
-
-    ctx.fillStyle = boost > 0.05 ? 'rgba(2,3,8,0.26)' : 'rgba(2,3,8,0.86)';
-    ctx.fillRect(0, 0, w, h);
-
-    const spd = 2.2 + boost * 42;
-    for (const p of stars) {
-      const oz = p.z;
-      p.z -= spd;
-      if (p.z <= 20) {
-        p.x = (Math.random() - 0.5) * 1800;
-        p.y = (Math.random() - 0.5) * 1800;
-        p.z = 1400;
-        continue;
-      }
-      const sc = 360 / (360 + p.z);
-      const px = cx + (p.x + mx * 130) * sc;
-      const py = cy + (p.y + my * 130) * sc;
-      const a = Math.min(0.8, (1400 - p.z) / 1000);
-
-      if (boost > 0.1) {
-        const osc = 360 / (360 + oz);
-        ctx.strokeStyle = 'rgba(' + m.c2 + ',' + a + ')';
-        ctx.lineWidth = p.s * 1.3;
-        ctx.beginPath();
-        ctx.moveTo(cx + (p.x + mx * 130) * osc, cy + (p.y + my * 130) * osc);
-        ctx.lineTo(px, py);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = 'rgba(' + m.c2 + ',' + a + ')';
-        ctx.beginPath();
-        ctx.arc(px, py, p.s, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    const side = Math.min(w, h);
-    const gr = side * (0.28 + boost * 0.14);
-    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, gr);
-    g.addColorStop(0, 'rgba(' + m.c1 + ',0.22)');
-    g.addColorStop(0.5, 'rgba(' + m.c2 + ',0.07)');
-    g.addColorStop(1, 'rgba(2,3,8,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(cx, cy, gr, 0, Math.PI * 2);
-    ctx.fill();
-
-    const s1 = side * 0.17 * (1 - boost * 0.34);
-    const s2 = s1 * (0.48 + Math.sin(pulse * 1.3) * 0.05);
-    const ax = ang * 0.8 + my * 0.85;
-    const ay = ang * 1.1 + mx * 0.85;
-    const p1 = cube(s1, ax, ay, ang * 0.4);
-    const p2 = cube(s2, -ax * 1.3, -ay * 1.3, ang * 0.4);
-
-    ctx.strokeStyle = 'rgba(' + m.c1 + ',0.26)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 8; i++) {
-      ctx.beginPath();
-      ctx.moveTo(p1[i].x, p1[i].y);
-      ctx.lineTo(p2[i].x, p2[i].y);
-      ctx.stroke();
-    }
-
-    ctx.strokeStyle = 'rgba(' + m.c2 + ',0.72)';
-    ctx.lineWidth = 1.3;
-    for (const e of edges) {
-      const a = p1[+e[0]], b = p1[+e[1]];
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    }
-
-    ctx.shadowColor = 'rgb(' + m.c1 + ')';
-    ctx.shadowBlur = 14;
-    ctx.strokeStyle = 'rgba(' + m.c1 + ',0.95)';
-    ctx.lineWidth = 1.7;
-    for (const e of edges) {
-      const a = p2[+e[0]], b = p2[+e[1]];
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    }
-    ctx.shadowBlur = 0;
-
-    ctx.fillStyle = '#fff';
-    for (let i = 0; i < 8; i++) {
-      ctx.beginPath();
-      ctx.arc(p2[i].x, p2[i].y, 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    requestAnimationFrame(loop);
-  }
-
-  window.addEventListener('resize', resize);
-  window.addEventListener('mousemove', e => { tx = (e.clientX / w - 0.5) * 2; ty = (e.clientY / h - 0.5) * 2; });
-  window.addEventListener('touchmove', e => { if (e.touches[0]) { tx = (e.touches[0].clientX / w - 0.5) * 2; ty = (e.touches[0].clientY / h - 0.5) * 2; } }, { passive: true });
-  window.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); trigger(); } });
-  btn.addEventListener('click', trigger);
-
-  resize();
-  loop();
+  }, { passive: true });
 </script>
 </body>
 </html>
