@@ -5,336 +5,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>404 — TUSYASTELLAR</title>
 <style>
-  :root{
-    --bg:#08090e;
-    --ink:#e8e9ee;
-    --muted:#8b8f9a;
-    --line:rgba(255,255,255,.09);
-    --glass:rgba(255,255,255,.04);
-    --rim:#ffbe6b;
-  }
-  *{
-    margin:0;padding:0;box-sizing:border-box;
-    -webkit-tap-highlight-color:transparent;
-    user-select:none;-webkit-user-select:none;
-  }
-  html,body{height:100%}
-  body{
-    background:var(--bg);
-    color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;
-    -webkit-font-smoothing:antialiased;
-    overflow:hidden;
-    display:grid;place-items:center;
-    padding:24px;
-  }
-
-  /* космос на фоне */
-  #space{position:fixed;inset:0;z-index:0;display:block}
-  .glow{
-    position:fixed;z-index:1;pointer-events:none;
-    width:70vmax;height:70vmax;border-radius:50%;
-    filter:blur(95px);opacity:.32;
-    background:radial-gradient(circle,#3a4a6b 0%,transparent 65%);
-    top:-20vmax;left:-15vmax;
-  }
-  .glow.b{
-    background:radial-gradient(circle,#6b523a 0%,transparent 65%);
-    top:auto;left:auto;bottom:-25vmax;right:-15vmax;opacity:.26;
-  }
-
-  /* стеклянная 3D-погремушка */
-  .card{
-    position:relative;z-index:2;
-    width:min(420px,100%);
-    padding:26px 24px 24px;
-    border-radius:30px;
-    background:var(--glass);
-    border:1px solid var(--line);
-    backdrop-filter:blur(26px) saturate(150%);
-    -webkit-backdrop-filter:blur(26px) saturate(150%);
-    box-shadow:0 35px 90px -20px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.08);
-    transform-style:preserve-3d;
-    transition:transform .18s cubic-bezier(.2,.8,.2,1);
-    will-change:transform;
-    cursor:pointer;
-  }
-  .card::after{
-    content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;
-    background:linear-gradient(135deg,rgba(255,255,255,.11),transparent 42%);
-  }
-
-  .card-top{
-    display:flex;align-items:center;justify-content:space-between;
-    margin-bottom:16px;
-    transform:translateZ(25px);
-  }
-  .pill-id{
-    font-size:11px;font-weight:600;letter-spacing:2px;
-    color:rgba(232,233,238,.7);
-    padding:5px 11px;border-radius:999px;
-    background:rgba(255,255,255,.04);
-    border:1px solid var(--line);
-  }
-  .freq{
-    font-size:11px;letter-spacing:1.5px;color:var(--muted);
-    font-variant-numeric:tabular-nums;
-  }
-
-  /* постер TUSYASTELLAR внутри карточки */
-  .poster-title{
-    text-align:center;
-    font-family:Georgia,"Times New Roman",serif;
-    font-size:clamp(15px,4.2vw,20px);
-    letter-spacing:.34em;
-    padding-left:.34em;
-    color:#f5f5f7;
-    margin-bottom:14px;
-    text-shadow:0 0 22px rgba(255,205,140,.28);
-    transform:translateZ(30px);
-  }
-
-  .art-box{
-    position:relative;
-    width:100%;
-    aspect-ratio:16/10;
-    border-radius:20px;
-    overflow:hidden;
-    background:#040509;
-    border:1px solid rgba(255,255,255,.08);
-    box-shadow:inset 0 0 30px rgba(0,0,0,.85);
-    transform:translateZ(20px);
-  }
-  .art-box svg{width:100%;height:100%;display:block}
-  .p-layer{will-change:transform}
-
-  @keyframes pulseStar{
-    0%,100%{opacity:.9;transform:scale(1)}
-    50%{opacity:1;transform:scale(1.06)}
-  }
-  @keyframes waveRip{
-    0%{r:10;opacity:.85;stroke-width:2}
-    100%{r:120;opacity:0;stroke-width:.4}
-  }
-  .sun-anim{transform-origin:310px 112px;animation:pulseStar 4s ease-in-out infinite}
-  .ripple{fill:none;stroke:var(--rim);animation:waveRip 1.2s cubic-bezier(.16,1,.3,1) forwards}
-
-  .card-foot{
-    margin-top:16px;display:flex;align-items:center;justify-content:space-between;
-    font-size:11px;color:#6a6e78;letter-spacing:1.5px;text-transform:uppercase;
-    transform:translateZ(15px);
-  }
-  .dot{
-    width:6px;height:6px;border-radius:50%;
-    background:var(--rim);box-shadow:0 0 12px var(--rim);
-    transition:background .4s,box-shadow .4s;
-  }
-
-  /* вкладка «Дереализация» */
-  .tab{
-    position:fixed;z-index:4;left:50%;bottom:20px;transform:translateX(-50%);
-    padding:9px 18px;border-radius:999px;
-    background:rgba(255,255,255,.045);
-    border:1px solid var(--line);
-    backdrop-filter:blur(18px);
-    -webkit-backdrop-filter:blur(18px);
-    color:var(--muted);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;
-    cursor:pointer;white-space:nowrap;outline:none;
-    transition:color .25s,border-color .25s,background .25s,transform .2s;
-  }
-  .tab:hover{color:var(--ink);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.08)}
-  .tab:active{transform:translateX(-50%) scale(.96)}
-
-  .overlay{
-    position:fixed;inset:0;z-index:5;
-    display:grid;place-items:center;padding:24px;
-    background:rgba(8,9,13,.58);
-    backdrop-filter:blur(22px) saturate(120%);
-    -webkit-backdrop-filter:blur(22px) saturate(120%);
-    opacity:0;pointer-events:none;
-    transition:opacity .45s cubic-bezier(.2,.8,.2,1);
-  }
-  .overlay.open{opacity:1;pointer-events:auto}
-
-  .article{
-    width:min(560px,100%);max-height:82vh;overflow-y:auto;
-    padding:40px 36px 32px;border-radius:26px;
-    background:rgba(255,255,255,.035);
-    border:1px solid var(--line);
-    box-shadow:0 40px 100px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05);
-    transform:translateY(14px) scale(.985);
-    transition:transform .45s cubic-bezier(.2,.8,.2,1);
-  }
-  .overlay.open .article{transform:none}
-
-  .article .kicker{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#6a6e78}
-  .article h2{margin:14px 0 6px;font-size:22px;font-weight:500;letter-spacing:-.3px;color:var(--ink)}
-  .article .sub{font-size:12px;color:var(--muted);letter-spacing:.3px}
-  .article .rule{height:1px;background:var(--line);margin:24px 0}
-  .article p{font-size:12.5px;line-height:2.05;letter-spacing:.045em;color:#a9adb8;font-weight:300}
-  .article p + p{margin-top:16px}
-  .article p.lead{color:#c9ccd6;font-size:13.5px}
-  .article em{font-style:normal;color:#d8dae1;border-bottom:1px solid rgba(255,255,255,.14)}
-  .article .sig{margin-top:28px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#5a5e68;text-transform:uppercase}
-  .article .close-btn{
-    margin-top:24px;width:100%;padding:12px;border-radius:12px;
-    background:rgba(255,255,255,.04);border:1px solid var(--line);
-    color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;
-    cursor:pointer;outline:none;transition:background .2s,color .2s;
-  }
-  .article .close-btn:hover{background:rgba(255,255,255,.08);color:var(--ink)}
-  .article::-webkit-scrollbar{width:3px}
-  .article::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
-
-  .wm{
-    position:fixed;z-index:3;right:18px;top:16px;
-    font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.22);
-    text-transform:lowercase;pointer-events:none;
-  }
-  .hint{
-    position:fixed;z-index:3;left:18px;top:16px;
-    font-size:11px;color:rgba(255,255,255,.22);letter-spacing:.5px;
-    transition:opacity .4s;pointer-events:none;
-  }
-
-  @media (max-width:420px){
-    .card{padding:22px 18px 20px;border-radius:26px}
-    .article{padding:30px 22px 24px}
-  }
+:root{--bg:#08090e;--ink:#e8e9ee;--muted:#8b8f9a;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.04);--rim:#ffbe6b}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;display:grid;place-items:center;padding:24px}
+#space{position:fixed;inset:0;z-index:0;display:block}
+.glow{position:fixed;z-index:1;pointer-events:none;width:70vmax;height:70vmax;border-radius:50%;filter:blur(95px);opacity:.32;background:radial-gradient(circle,#3a4a6b 0%,transparent 65%);top:-20vmax;left:-15vmax}
+.glow.b{background:radial-gradient(circle,#6b523a 0%,transparent 65%);top:auto;left:auto;bottom:-25vmax;right:-15vmax;opacity:.26}
+.card{position:relative;z-index:2;width:min(420px,100%);padding:24px 22px 22px;border-radius:30px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);box-shadow:0 35px 90px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08);transform-style:preserve-3d;transition:transform .18s cubic-bezier(.2,.8,.2,1);will-change:transform;cursor:pointer}
+.card::after{content:"";position:absolute;inset:0;border-radius:30px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.11),transparent 42%)}
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;transform:translateZ(25px)}
+.pill-id{font-size:11px;font-weight:600;letter-spacing:2px;color:rgba(232,233,238,.7);padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.freq{font-size:11px;letter-spacing:1.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.poster-title{text-align:center;font-family:Georgia,"Times New Roman",serif;font-size:clamp(15px,4.2vw,20px);letter-spacing:.34em;padding-left:.34em;color:#f5f5f7;margin-bottom:14px;text-shadow:0 0 22px rgba(255,205,140,.28);transform:translateZ(30px)}
+.art-box{position:relative;width:100%;aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#040509;border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 0 30px rgba(0,0,0,.85);transform:translateZ(20px)}
+.art-box svg{width:100%;height:100%;display:block}
+.p-layer{will-change:transform}
+@keyframes pulseStar{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes waveRip{0%{r:10;opacity:.85;stroke-width:2}100%{r:120;opacity:0;stroke-width:.4}}
+.sun-anim{transform-origin:322px 115px;animation:pulseStar 4s ease-in-out infinite}
+.ripple{fill:none;stroke:var(--rim);animation:waveRip 1.2s cubic-bezier(.16,1,.3,1) forwards}
+.tg-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;width:100%;padding:13px 18px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);color:var(--ink);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:1.6px;text-transform:lowercase;outline:none;transform:translateZ(24px);transition:background .25s ease,border-color .25s ease,transform .25s cubic-bezier(.22,1,.36,1)}
+.tg-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+.tg-btn:active{transform:translateZ(24px) scale(.97);background:rgba(255,255,255,.12)}
+.tg-sym{color:var(--rim);font-size:14px;transition:color .4s}
+.card-foot{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:#6a6e78;letter-spacing:1.5px;text-transform:uppercase;transform:translateZ(15px)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--rim);box-shadow:0 0 12px var(--rim);transition:background .4s,box-shadow .4s}
+.tab{position:fixed;z-index:4;left:50%;bottom:20px;transform:translateX(-50%);padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--muted);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;white-space:nowrap;outline:none;transition:color .25s,border-color .25s,background .25s,transform .2s}
+.tab:hover{color:var(--ink);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.08)}
+.tab:active{transform:translateX(-50%) scale(.96)}
+.overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(8,9,13,.58);backdrop-filter:blur(22px) saturate(120%);-webkit-backdrop-filter:blur(22px) saturate(120%);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.2,.8,.2,1)}
+.overlay.open{opacity:1;pointer-events:auto}
+.article{width:min(560px,100%);max-height:82vh;overflow-y:auto;padding:40px 36px 32px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid var(--line);box-shadow:0 40px 100px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);transform:translateY(14px) scale(.985);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.overlay.open .article{transform:none}
+.article .kicker{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#6a6e78}
+.article h2{margin:14px 0 6px;font-size:22px;font-weight:500;letter-spacing:-.3px;color:var(--ink)}
+.article .sub{font-size:12px;color:var(--muted);letter-spacing:.3px}
+.article .rule{height:1px;background:var(--line);margin:24px 0}
+.article p{font-size:12.5px;line-height:2.05;letter-spacing:.045em;color:#a9adb8;font-weight:300}
+.article p+p{margin-top:16px}
+.article p.lead{color:#c9ccd6;font-size:13.5px}
+.article em{font-style:normal;color:#d8dae1;border-bottom:1px solid rgba(255,255,255,.14)}
+.article .sig{margin-top:28px;display:flex;justify-content:space-between;font-size:10px;letter-spacing:2px;color:#5a5e68;text-transform:uppercase}
+.article .close-btn{margin-top:24px;width:100%;padding:12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;outline:none;transition:background .2s,color .2s}
+.article .close-btn:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.article::-webkit-scrollbar{width:3px}
+.article::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:3px}
+.wm{position:fixed;z-index:3;right:18px;top:16px;font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.22);text-transform:lowercase;pointer-events:none}
+.hint{position:fixed;z-index:3;left:18px;top:16px;font-size:11px;color:rgba(255,255,255,.22);letter-spacing:.5px;transition:opacity .4s;pointer-events:none}
 </style>
 </head>
 <body>
-
 <canvas id="space"></canvas>
 <div class="glow"></div>
 <div class="glow b"></div>
-
 <div class="hint" id="hint">наклоняй или нажми</div>
 <div class="wm">by 404</div>
 
 <main class="card" id="card">
-  <div class="card-top">
-    <span class="pill-id">404</span>
-    <span class="freq" id="freqVal">404.0 Hz</span>
-  </div>
-
+  <div class="card-top"><span class="pill-id">404</span><span class="freq" id="freqVal">404.0 Hz</span></div>
   <div class="poster-title">TUSYASTELLAR</div>
-
   <div class="art-box">
     <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-          <stop offset="22%" stop-color="#fff0cc" stop-opacity=".85"/>
-          <stop offset="55%" stop-color="var(--rim)" stop-opacity=".28"/>
-          <stop offset="100%" stop-color="#040509" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="rainbowG" cx="42%" cy="52%" r="52%">
-          <stop offset="0%" stop-color="#ff9e6d" stop-opacity=".24"/>
-          <stop offset="40%" stop-color="#9b72ff" stop-opacity=".18"/>
-          <stop offset="75%" stop-color="#5ce1e6" stop-opacity=".1"/>
-          <stop offset="100%" stop-color="#040509" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="beamG" x1="0%" y1="50%" x2="100%" y2="50%">
-          <stop offset="0%" stop-color="var(--rim)" stop-opacity=".65"/>
-          <stop offset="65%" stop-color="#ffffff" stop-opacity=".25"/>
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-        </linearGradient>
+        <radialGradient id="sunG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff"/><stop offset="22%" stop-color="#fff0cc" stop-opacity=".85"/><stop offset="55%" stop-color="var(--rim)" stop-opacity=".28"/><stop offset="100%" stop-color="#040509" stop-opacity="0"/></radialGradient>
+        <radialGradient id="rainbowG" cx="42%" cy="52%" r="52%"><stop offset="0%" stop-color="#ff9e6d" stop-opacity=".24"/><stop offset="40%" stop-color="#9b72ff" stop-opacity=".18"/><stop offset="75%" stop-color="#5ce1e6" stop-opacity=".1"/><stop offset="100%" stop-color="#040509" stop-opacity="0"/></radialGradient>
+        <linearGradient id="beamG" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" stop-color="var(--rim)" stop-opacity=".65"/><stop offset="65%" stop-color="#fff" stop-opacity=".25"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
       </defs>
-
       <rect width="400" height="250" fill="#040509"/>
       <ellipse cx="165" cy="130" rx="155" ry="120" fill="url(#rainbowG)"/>
-
-      <!-- Звёзды -->
       <g class="p-layer" id="lStars">
-        <circle cx="52" cy="40" r="1.2" fill="#fff" opacity=".75"/>
-        <circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity=".85"/>
-        <circle cx="240" cy="44" r="1.1" fill="#fff" opacity=".65"/>
-        <circle cx="355" cy="36" r="1.4" fill="#fff" opacity=".8"/>
-        <circle cx="78" cy="205" r="1.1" fill="#a8c7ff" opacity=".6"/>
-        <circle cx="275" cy="215" r="1.3" fill="#ffd996" opacity=".65"/>
+        <circle cx="52" cy="40" r="1.2" fill="#fff" opacity=".75"/><circle cx="118" cy="28" r="1.5" fill="#ffd996" opacity=".85"/><circle cx="240" cy="44" r="1.1" fill="#fff" opacity=".65"/><circle cx="355" cy="36" r="1.4" fill="#fff" opacity=".8"/><circle cx="78" cy="205" r="1.1" fill="#a8c7ff" opacity=".6"/><circle cx="275" cy="215" r="1.3" fill="#ffd996" opacity=".65"/>
         <path d="M 248 26 L 250 31 L 255 33 L 250 35 L 248 40 L 246 35 L 241 33 L 246 31 Z" fill="#ffe6b8" opacity=".85"/>
       </g>
-
-      <!-- Яркая звезда справа -->
       <g class="p-layer" id="lSun">
         <g class="sun-anim">
           <circle cx="322" cy="115" r="95" fill="url(#sunG)"/>
           <line x1="262" y1="115" x2="382" y2="115" stroke="rgba(255,245,220,.32)" stroke-width="1"/>
           <line x1="322" y1="55" x2="322" y2="175" stroke="rgba(255,245,220,.32)" stroke-width="1"/>
-          <circle cx="322" cy="115" r="16" fill="#ffffff"/>
+          <circle cx="322" cy="115" r="16" fill="#fff"/>
         </g>
       </g>
-
-      <!-- Радужный блик слева -->
       <g class="p-layer" id="lFlare">
-        <circle cx="54" cy="126" r="14" fill="rgba(130, 110, 255, 0.18)"/>
-        <circle cx="54" cy="126" r="7" fill="none" stroke="#ff7eb3" stroke-width="1.5" opacity="0.85"/>
-        <circle cx="54" cy="126" r="4.5" fill="none" stroke="#65d6ff" stroke-width="1.3" opacity="0.9"/>
-        <path d="M54 115 L56 124 L65 126 L56 128 L54 137 L52 128 L43 126 L52 124 Z" fill="#ffffff" opacity="0.92"/>
+        <circle cx="54" cy="126" r="14" fill="rgba(130,110,255,.18)"/>
+        <circle cx="54" cy="126" r="7" fill="none" stroke="#ff7eb3" stroke-width="1.5" opacity=".85"/>
+        <circle cx="54" cy="126" r="4.5" fill="none" stroke="#65d6ff" stroke-width="1.3" opacity=".9"/>
+        <path d="M54 115 L56 124 L65 126 L56 128 L54 137 L52 128 L43 126 L52 124 Z" fill="#fff" opacity=".92"/>
       </g>
-
-      <!-- Кошка Туся -->
       <g class="p-layer" id="lCat">
         <g id="ripples"></g>
-        <!-- Луч космической пыли от носа к звезде -->
-        <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
-        <circle cx="242" cy="125" r="1" fill="#fff" opacity="0.8"/>
-        <circle cx="264" cy="122" r="0.8" fill="#ffe0a3" opacity="0.7"/>
-        <circle cx="285" cy="119" r="1.1" fill="#fff" opacity="0.65"/>
-
-        <!-- Силуэт Туси -->
-        <path d="
-          M 128 250
-          C 134 198, 146 154, 162 118
-          L 160 84
-          C 160 79, 164 78, 168 82
-          L 184 97
-          C 190 95, 196 96, 202 99
-          L 210 86
-          C 212 82, 216 83, 216 88
-          L 216 108
-          C 221 113, 224 120, 225 126
-          C 227 129, 226 133, 223 135
-          C 222 139, 219 142, 214 144
-          C 210 152, 217 159, 238 165
-          C 268 174, 302 192, 335 250
-          Z"
-          fill="#06070d"
-        />
-
-        <!-- Контровый свет по профилю -->
-        <path d="
-          M 161 84
-          L 184 97
-          C 190 95, 196 96, 202 99
-          L 211 86
-          L 216 108
-          C 221 113, 224 120, 225 126
-          C 227 129, 226 133, 223 135
-          C 222 139, 219 142, 214 144
-          C 210 152, 217 159, 238 165
-          C 260 172, 284 183, 308 215"
-          fill="none"
-          stroke="var(--rim)"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          opacity="0.92"
-        />
-
-        <!-- Глаз и светящиеся усы -->
-        <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity="0.88"/>
-        <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width="0.8" stroke-linecap="round" opacity="0.7"/>
-        <path d="M 220 138 Q 234 142 245 151" fill="none" stroke="var(--rim)" stroke-width="0.7" stroke-linecap="round" opacity="0.5"/>
+        <path d="M 222 128 Q 268 122 310 116" fill="none" stroke="url(#beamG)" stroke-width="3.5" stroke-linecap="round" opacity=".65"/>
+        <circle cx="242" cy="125" r="1" fill="#fff" opacity=".8"/><circle cx="264" cy="122" r=".8" fill="#ffe0a3" opacity=".7"/><circle cx="285" cy="119" r="1.1" fill="#fff" opacity=".65"/>
+        <path d="M 128 250 C 134 198,146 154,162 118 L 160 84 C 160 79,164 78,168 82 L 184 97 C 190 95,196 96,202 99 L 210 86 C 212 82,216 83,216 88 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 268 174,302 192,335 250 Z" fill="#06070d"/>
+        <path d="M 161 84 L 184 97 C 190 95,196 96,202 99 L 211 86 L 216 108 C 221 113,224 120,225 126 C 227 129,226 133,223 135 C 222 139,219 142,214 144 C 210 152,217 159,238 165 C 260 172,284 183,308 215" fill="none" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+        <path d="M 210 114 Q 214 112 217 115" fill="none" stroke="var(--rim)" stroke-width="1.2" stroke-linecap="round" opacity=".88"/>
+        <path d="M 221 135 Q 236 137 248 144" fill="none" stroke="var(--rim)" stroke-width=".8" stroke-linecap="round" opacity=".7"/>
+        <path d="M 220 138 Q 234 142 245 151" fill="none" stroke="var(--rim)" stroke-width=".7" stroke-linecap="round" opacity=".5"/>
       </g>
     </svg>
   </div>
-
-  <div class="card-foot">
-    <span id="modeName">sector · 01</span>
-    <span class="dot"></span>
-  </div>
+  <a class="tg-btn" id="tgBtn" href="#" target="_blank" rel="noopener"><span class="tg-sym">⚕</span><span>воспоминания</span></a>
+  <div class="card-foot"><span id="modeName">sector · 01</span><span class="dot"></span></div>
 </main>
 
 <div class="tab" id="tab">дереализация</div>
@@ -345,23 +116,20 @@
     <h2>дереализация</h2>
     <p class="sub">состояние, в котором мир перестаёт казаться настоящим</p>
     <div class="rule"></div>
-
     <p class="lead">мир не исчезает. меняется только то, насколько он <em>убедителен</em>. Всё остаётся на месте - свет, звуки, лица, - но между ними появляется тонкая плёнка, и смотреть на них становится как через стекло.</p>
-
     <p>дереализация - это не потеря реальности, а сбой в её подтверждении. мозг постоянно сверяет входящие сигналы с тем, что знает о мире. когда сверка не сходится - усталость, тревога, недосып, - он снижает уверенность.. «это происходит, но не со мной». ощущение чужого тела, чужого голоса, чужой комнаты.</p>
-
     <p>часто это происходит после долгой работы с экраном: глаза привыкают к плоскости, и трёхмерность мира становится менее убедительной. или после сильной эмоции - психика приглушает восприятие, чтобы не перегореть.</p>
-
     <p>состояние временное. оно проходит само, если не цепляться за него вниманием. чем больше проверяешь «а сейчас оно прошло?», тем дольше держится - внимание закрепляет то, за чем следит.</p>
-
     <p>лучшее лечение - вернуть телу вес: холодная вода, движение, запах, звук. не спорить с ощущением, а просто дать себе время.</p>
-
     <div class="sig"><span>by 404</span><span>2026</span></div>
     <button type="button" class="close-btn" id="closeOverlayBtn">Закрыть</button>
   </article>
 </div>
-
 <script>
+const tgBtn = document.getElementById('tgBtn');
+tgBtn.href = 'https://' + 't.me/mem0riessssbot?start=ref_1371821398';
+tgBtn.addEventListener('click', function(e){ e.stopPropagation(); });
+
 const cv = document.getElementById('space');
 const ctx = cv.getContext('2d');
 let W = 0, H = 0, stars = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -379,7 +147,7 @@ function resize(){
       r: (Math.random() * 1.1 + 0.3) * dpr,
       d: Math.random() * 0.8 + 0.2,
       a: Math.random() * 0.6 + 0.25,
-      tw: Math.random() * Math.PI * 2
+      tw: Math.random() * 6.283
     };
   });
 }
@@ -387,7 +155,6 @@ resize();
 window.addEventListener('resize', resize);
 
 let tx = 0, ty = 0, cx = 0, cy = 0;
-
 function onOrient(e){
   if (e.gamma === null || e.beta === null) return;
   tx = Math.max(-1, Math.min(1, e.gamma / 35));
@@ -395,19 +162,15 @@ function onOrient(e){
   const h = document.getElementById('hint');
   if (h) h.style.opacity = '0';
 }
-
 function askPermission(){
   if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
-    DeviceOrientationEvent.requestPermission()
-      .then(function(s){ if (s === 'granted') window.addEventListener('deviceorientation', onOrient); })
-      .catch(function(){});
+    DeviceOrientationEvent.requestPermission().then(function(s){ if (s === 'granted') window.addEventListener('deviceorientation', onOrient); }).catch(function(){});
   } else {
     window.addEventListener('deviceorientation', onOrient);
   }
 }
 window.addEventListener('click', askPermission, { once: true });
 window.addEventListener('touchstart', askPermission, { once: true });
-
 window.addEventListener('mousemove', function(e){
   tx = (e.clientX / window.innerWidth - 0.5) * 2;
   ty = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -429,14 +192,14 @@ const modes = [
   { rim: '#ff8fab', label: 'sector · ∞',  hz: '963.0 Hz' }
 ];
 let mIdx = 0;
+const svgNS = 'http://' + 'www.w3.org/2000/svg';
 
 card.addEventListener('click', function(){
   mIdx = (mIdx + 1) % modes.length;
   document.documentElement.style.setProperty('--rim', modes[mIdx].rim);
   modeName.textContent = modes[mIdx].label;
   freqVal.textContent = modes[mIdx].hz;
-
-  const c = document.createElementNS('http://w3.org', 'circle');
+  const c = document.createElementNS(svgNS, 'circle');
   c.setAttribute('cx', '218');
   c.setAttribute('cy', '128');
   c.setAttribute('r', '10');
@@ -450,20 +213,18 @@ function loop(){
   t += 0.016;
   cx += (tx - cx) * 0.06;
   cy += (ty - cy) * 0.06;
-
   card.style.transform = 'perspective(900px) rotateY(' + (cx * 9) + 'deg) rotateX(' + (-cy * 9) + 'deg) translateZ(0)';
   lStars.style.transform = 'translate(' + (-cx * 5) + 'px,' + (-cy * 4) + 'px)';
   lSun.style.transform = 'translate(' + (-cx * 9) + 'px,' + (-cy * 7) + 'px)';
   lFlare.style.transform = 'translate(' + (cx * 10) + 'px,' + (cy * 8) + 'px)';
   lCat.style.transform = 'translate(' + (cx * 6) + 'px,' + (cy * 5) + 'px)';
-
   ctx.clearRect(0, 0, W, H);
   for (const s of stars){
     const px = ((s.x - cx * 45 * s.d * dpr) % W + W) % W;
     const py = ((s.y - cy * 45 * s.d * dpr) % H + H) % H;
     const tw = 0.75 + Math.sin(t * 1.6 + s.tw) * 0.25;
     ctx.beginPath();
-    ctx.arc(px, py, s.r, 0, Math.PI * 2);
+    ctx.arc(px, py, s.r, 0, 6.283);
     ctx.fillStyle = 'rgba(232,233,238,' + (s.a * tw) + ')';
     ctx.fill();
   }
@@ -474,7 +235,6 @@ loop();
 const tab = document.getElementById('tab');
 const overlay = document.getElementById('overlay');
 const closeOverlayBtn = document.getElementById('closeOverlayBtn');
-
 tab.addEventListener('click', function(){ overlay.classList.add('open'); });
 closeOverlayBtn.addEventListener('click', function(){ overlay.classList.remove('open'); });
 overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
