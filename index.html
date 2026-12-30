@@ -406,3 +406,750 @@
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TUSYASTELLAR — by 404</title>
+  <style>
+    :root {
+      --rim: #ffbe6b;
+      --accent: #a67cff;
+      --bg-glow: rgba(255, 190, 107, 0.16);
+      --glass: rgba(24, 24, 32, 0.46);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030409;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: #f5f5f7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Полноэкранная сцена */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 76% 46%, var(--bg-glow) 0%, #050711 48%, #020307 100%);
+      transition: background 1.2s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+    }
+
+    .stage.warping {
+      transform: scale(1.06);
+      filter: brightness(1.35) contrast(1.1);
+    }
+
+    svg#cosmos {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .layer {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+    }
+
+    /* Анимации мульт-космоса */
+    @keyframes floatCat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(-0.6deg); }
+    }
+
+    @keyframes spinDisk {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseSun {
+      0%, 100% { opacity: 0.88; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    @keyframes shootStar {
+      0% { transform: translate(0, 0); opacity: 0; }
+      10% { opacity: 0.9; }
+      45% { transform: translate(-340px, 190px); opacity: 0; }
+      100% { transform: translate(-340px, 190px); opacity: 0; }
+    }
+
+    @keyframes purrRing {
+      0% { r: 12; opacity: 0.85; stroke-width: 2.5; }
+      100% { r: 150; opacity: 0; stroke-width: 0.5; }
+    }
+
+    .cat-body-anim {
+      transform-origin: 360px 260px;
+      animation: floatCat 6s ease-in-out infinite;
+      cursor: pointer;
+    }
+
+    .sun-core-anim {
+      transform-origin: 650px 205px;
+      animation: pulseSun 4.5s ease-in-out infinite;
+    }
+
+    .bh-spin {
+      transform-origin: 215px 155px;
+      animation: spinDisk 28s linear infinite;
+    }
+
+    .meteor-1 { animation: shootStar 9s ease-in infinite 1.5s; }
+    .meteor-2 { animation: shootStar 13s ease-in infinite 6s; }
+
+    .purr-wave {
+      fill: none;
+      stroke: var(--rim);
+      animation: purrRing 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* HUD поверх сцены */
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .telemetry {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.48);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry b {
+      color: #f5f5f7;
+      font-weight: 600;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Стеклянные элементы Apple visionOS */
+    .glass {
+      pointer-events: auto;
+      appearance: none;
+      -webkit-appearance: none;
+      outline: none;
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #f5f5f7;
+      border-radius: 999px;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .glass:focus, .glass:active { outline: none; }
+
+    button.glass {
+      cursor: pointer;
+    }
+
+    button.glass:active {
+      transform: scale(0.94);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .icon-btn.active {
+      border-color: var(--rim);
+      box-shadow: 0 0 18px rgba(255, 190, 107, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .badge-404 {
+      padding: 7px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    /* Заголовок постера */
+    .poster-title-wrap {
+      text-align: center;
+      margin-top: -18vh;
+    }
+
+    .kicker {
+      font-size: 9px;
+      letter-spacing: 0.48em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.42);
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 5.2vw, 46px);
+      font-weight: 400;
+      letter-spacing: 0.38em;
+      padding-left: 0.38em;
+      color: #ffffff;
+      text-shadow: 0 0 34px rgba(255, 225, 180, 0.35);
+    }
+
+    .whisper {
+      margin-top: 10px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: rgba(245, 245, 247, 0.55);
+      min-height: 18px;
+      transition: opacity 0.4s ease;
+    }
+
+    /* Нижний док управления */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dock-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .main-btn {
+      padding: 13px 26px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .sub-btn {
+      padding: 13px 18px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(245, 245, 247, 0.85);
+    }
+
+    .wm-footer {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.28);
+    }
+
+    /* Выдвижная шторка Apple Sheet (бортовой журнал) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet {
+      width: min(100%, 480px);
+      background: rgba(22, 22, 28, 0.82);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 28px 28px 0 0;
+      padding: 14px 24px 32px;
+      transform: translateY(100%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25);
+      margin: 0 auto 18px;
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .sheet-tag {
+      font-size: 11px;
+      color: var(--rim);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .log-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(245, 245, 247, 0.85);
+    }
+
+    .log-card small {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.42);
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 600px) {
+      .hud { padding: 18px 16px; }
+      .poster-title-wrap { margin-top: -24vh; }
+      .title { letter-spacing: 0.22em; padding-left: 0.22em; }
+      .main-btn { padding: 12px 20px; font-size: 12.5px; }
+      .sub-btn { padding: 12px 15px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage" id="stage">
+    <svg id="cosmos" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="16%" stop-color="#fff4d6" stop-opacity="0.92" />
+          <stop offset="45%" stop-color="var(--rim)" stop-opacity="0.34" />
+          <stop offset="100%" stop-color="#04050b" stop-opacity="0" />
+        </radialGradient>
+
+        <radialGradient id="rainbowHalo" cx="40%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff9e6d" stop-opacity="0.2" />
+          <stop offset="38%" stop-color="#a67cff" stop-opacity="0.15" />
+          <stop offset="72%" stop-color="#5ce1e6" stop-opacity="0.09" />
+          <stop offset="100%" stop-color="#04050b" stop-opacity="0" />
+        </radialGradient>
+
+        <linearGradient id="dustBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+          <stop offset="0%" stop-color="var(--rim)" stop-opacity="0.6" />
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.25" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+
+        <radialGradient id="bhDisk" cx="50%" cy="50%" r="50%">
+          <stop offset="35%" stop-color="#000000" stop-opacity="1" />
+          <stop offset="52%" stop-color="var(--rim)" stop-opacity="0.85" />
+          <stop offset="72%" stop-color="var(--accent)" stop-opacity="0.3" />
+          <stop offset="100%" stop-color="#04050b" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Глубокий фон и радужное гало -->
+      <rect width="800" height="450" fill="#04050b" />
+      <ellipse cx="320" cy="230" rx="290" ry="220" fill="url(#rainbowHalo)" />
+
+      <!-- Слой 1: Звёзды и падающие метеоры -->
+      <g class="layer" id="layerStars">
+        <circle cx="85" cy="68" r="1.8" fill="#fff" opacity="0.8" />
+        <circle cx="155" cy="115" r="1.2" fill="#a8c7ff" opacity="0.65" />
+        <circle cx="295" cy="52" r="2" fill="#ffd996" opacity="0.85" />
+        <circle cx="480" cy="78" r="1.6" fill="#fff" opacity="0.7" />
+        <circle cx="555" cy="130" r="1.3" fill="#c2a8ff" opacity="0.6" />
+        <circle cx="735" cy="65" r="2" fill="#fff" opacity="0.8" />
+        <circle cx="125" cy="360" r="1.5" fill="#fff" opacity="0.5" />
+        <circle cx="530" cy="385" r="1.9" fill="#ffd996" opacity="0.6" />
+
+        <!-- Рисованные 4-лучевые звёзды -->
+        <path d="M120 175 L123 184 L132 187 L123 190 L120 199 L117 190 L108 187 L117 184 Z" fill="#fff" opacity="0.75" />
+        <path d="M510 50 L512 57 L519 59 L512 61 L510 68 L508 61 L501 59 L508 57 Z" fill="#ffe3b3" opacity="0.85" />
+        <path d="M740 335 L742 343 L750 345 L742 347 L740 355 L738 347 L730 345 L738 343 Z" fill="#a8d8ff" opacity="0.7" />
+
+        <!-- Падающие звёзды -->
+        <g class="meteor-1">
+          <line x1="680" y1="30" x2="735" y2="0" stroke="url(#dustBeam)" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="680" cy="30" r="1.8" fill="#fff" />
+        </g>
+        <g class="meteor-2">
+          <line x1="460" y1="20" x2="510" y2="-8" stroke="url(#dustBeam)" stroke-width="1.2" stroke-linecap="round" />
+          <circle cx="460" cy="20" r="1.5" fill="#fff" />
+        </g>
+
+        <!-- Тонкие орбиты -->
+        <path d="M -50 315 Q 360 185 850 275" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1.1" stroke-dasharray="5 8" />
+      </g>
+
+      <!-- Слой 2: Далёкая мульт-чёрная дыра «Гаргантюа» -->
+      <g class="layer" id="layerHole">
+        <circle cx="215" cy="155" r="68" fill="url(#bhDisk)" opacity="0.65" />
+        <g class="bh-spin">
+          <ellipse cx="215" cy="155" rx="58" ry="15" fill="none" stroke="var(--rim)" stroke-width="2" opacity="0.7" />
+          <ellipse cx="215" cy="155" rx="46" ry="11" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.5" />
+        </g>
+        <circle cx="215" cy="155" r="22" fill="#020307" stroke="var(--rim)" stroke-width="1.2" />
+      </g>
+
+      <!-- Слой 3: Яркое солнце справа -->
+      <g class="layer" id="layerSun">
+        <g class="sun-core-anim">
+          <circle cx="650" cy="205" r="175" fill="url(#sunGlow)" />
+          <line x1="535" y1="205" x2="765" y2="205" stroke="rgba(255,245,220,0.35)" stroke-width="1.5" stroke-linecap="round" />
+          <line x1="650" y1="90" x2="650" y2="320" stroke="rgba(255,245,220,0.35)" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="650" cy="205" r="32" fill="#ffffff" />
+        </g>
+      </g>
+
+      <!-- Слой 4: Радужный блик слева -->
+      <g class="layer" id="layerFlare">
+        <circle cx="108" cy="225" r="22" fill="rgba(130, 110, 255, 0.16)" />
+        <circle cx="108" cy="225" r="12" fill="none" stroke="#ff7eb3" stroke-width="2" opacity="0.85" />
+        <circle cx="108" cy="225" r="8" fill="none" stroke="#65d6ff" stroke-width="1.8" opacity="0.9" />
+        <path d="M108 207 L111 222 L126 225 L111 228 L108 243 L105 228 L90 225 L105 222 Z" fill="#ffffff" opacity="0.92" />
+      </g>
+
+      <!-- Слой 5: Векторная кошка Туся -->
+      <g class="layer" id="layerCat">
+        <g id="purrContainer"></g>
+        <g class="cat-body-anim" id="tusyaCat">
+          <!-- Луч пыли от носа к звезде -->
+          <path d="M 432 232 Q 525 220 622 208" fill="none" stroke="url(#dustBeam)" stroke-width="6" stroke-linecap="round" opacity="0.65" />
+          <circle cx="470" cy="225" r="1.6" fill="#fff" opacity="0.8" />
+          <circle cx="512" cy="220" r="1.2" fill="#ffe0a3" opacity="0.7" />
+          <circle cx="556" cy="214" r="1.8" fill="#fff" opacity="0.65" />
+
+          <!-- Контровое гало за кошкой -->
+          <ellipse cx="365" cy="245" rx="78" ry="96" fill="var(--rim)" opacity="0.11" />
+
+          <!-- Силуэт Туси -->
+          <path d="
+            M 250 450
+            C 262 358, 284 278, 315 215
+            L 310 152
+            C 310 144, 318 142, 324 148
+            L 354 176
+            C 366 173, 378 175, 388 180
+            L 402 156
+            C 406 149, 414 151, 414 159
+            L 414 195
+            C 424 205, 430 218, 432 228
+            C 436 233, 434 240, 428 243
+            C 427 251, 421 257, 412 260
+            C 405 274, 418 288, 455 298
+            C 512 314, 578 345, 640 450
+            Z"
+            fill="#06070d"
+          />
+
+          <!-- Золотой/неоновый контур профиля -->
+          <path d="
+            M 312 152
+            L 354 176
+            C 366 173, 378 175, 388 180
+            L 404 156
+            L 414 195
+            C 424 205, 430 218, 432 228
+            C 436 233, 434 240, 428 243
+            C 427 251, 421 257, 412 260
+            C 405 274, 418 288, 455 298
+            C 495 310, 540 330, 588 388"
+            fill="none"
+            stroke="var(--rim)"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.92"
+          />
+
+          <!-- Ушко и моргающий глаз -->
+          <path d="M 326 164 L 346 182" stroke="var(--rim)" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+          <path id="catEye" d="M 404 206 Q 411 203 416 209" fill="none" stroke="var(--rim)" stroke-width="1.9" stroke-linecap="round" opacity="0.88" />
+
+          <!-- Светящиеся усы -->
+          <path d="M 424 244 Q 452 248 474 260" fill="none" stroke="var(--rim)" stroke-width="1.1" stroke-linecap="round" opacity="0.7" />
+          <path d="M 422 248 Q 448 256 468 272" fill="none" stroke="var(--rim)" stroke-width="1" stroke-linecap="round" opacity="0.55" />
+          <path d="M 419 252 Q 442 264 458 282" fill="none" stroke="var(--rim)" stroke-width="0.9" stroke-linecap="round" opacity="0.4" />
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- HUD интерфейс -->
+  <div class="hud">
+    <div class="top-bar">
+      <div class="telemetry">
+        <div>SECTOR · <b id="sectorLabel">TUSYA-01</b></div>
+        <div>TIME DILATION · <b id="timeLabel">1.00x</b></div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="glass icon-btn" id="soundBtn" title="Космический эмбиент">♪</button>
+        <div class="glass badge-404">by 404</div>
+      </div>
+    </div>
+
+    <div class="poster-title-wrap">
+      <div class="kicker">FROM THE COSMIC ARCHIVE</div>
+      <h1 class="title">TUSYASTELLAR</h1>
+      <div class="whisper" id="whisperText">Нажми на Тусю, чтобы послать гравитационный импульс</div>
+    </div>
+
+    <div class="bottom-dock">
+      <div class="dock-row">
+        <button type="button" class="glass main-btn" id="jumpBtn">Сменить галактику</button>
+        <button type="button" class="glass sub-btn" id="logBtn">Журнал</button>
+      </div>
+      <div class="wm-footer">TUSYASTELLAR · BY 404</div>
+    </div>
+  </div>
+
+  <!-- Выдвижная шторка Apple Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Бортовой журнал Туси</div>
+        <div class="sheet-tag">by 404</div>
+      </div>
+
+      <div class="log-card">
+        <small>Объект наблюдения</small>
+        Кошка Туся на орбите сверхмассивной звезды. Наблюдает за преломлением света и ждёт ужин сквозь пять измерений.
+      </div>
+
+      <div class="log-card">
+        <small>Интерактив сцены</small>
+        • Двигай курсор или палец для параллакса слоёв<br>
+        • Коснись Туси — она моргнёт и пустит волну мурлыканья<br>
+        • Кнопка «♪» включает генеративный космический гул
+      </div>
+
+      <button type="button" class="glass main-btn" style="width:100%; margin-top:6px;" id="closeSheetBtn">Вернуться в космос</button>
+    </div>
+  </div>
+
+<script>
+  const stage = document.getElementById('stage');
+  const sectorLabel = document.getElementById('sectorLabel');
+  const timeLabel = document.getElementById('timeLabel');
+  const whisperText = document.getElementById('whisperText');
+
+  const layerStars = document.getElementById('layerStars');
+  const layerHole = document.getElementById('layerHole');
+  const layerSun = document.getElementById('layerSun');
+  const layerFlare = document.getElementById('layerFlare');
+  const layerCat = document.getElementById('layerCat');
+
+  const tusyaCat = document.getElementById('tusyaCat');
+  const catEye = document.getElementById('catEye');
+  const purrContainer = document.getElementById('purrContainer');
+
+  const jumpBtn = document.getElementById('jumpBtn');
+  const logBtn = document.getElementById('logBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const sheetBackdrop = document.getElementById('sheetBackdrop');
+  const closeSheetBtn = document.getElementById('closeSheetBtn');
+
+  const worlds = [
+    { name: 'TUSYA-01', time: '1.00x', rim: '#ffbe6b', accent: '#a67cff', glow: 'rgba(255, 190, 107, 0.17)', note: 'Горизонт событий стабилен. Туся смотрит на свет.' },
+    { name: 'ANDROMEDA-CAT', time: '2.40x', rim: '#b892ff', accent: '#65d6ff', glow: 'rgba(184, 146, 255, 0.18)', note: 'Фиолетовая туманность Андромеды. Усы улавливают радиоволны.' },
+    { name: 'MILLER-WAVE', time: '7.00x', rim: '#70d6ff', accent: '#ffbe6b', glow: 'rgba(112, 214, 255, 0.18)', note: 'Один час здесь равен семи годам без вкусняшек.' },
+    { name: 'TESSERACT-404', time: '∞', rim: '#ff8fab', accent: '#b892ff', glow: 'rgba(255, 143, 171, 0.18)', note: 'Пятое измерение: все миски полны одновременно.' }
+  ];
+
+  const catPhrases = [
+    'Мррр... гравитационный сигнал отправлен',
+    'Туся передаёт привет через червоточину',
+    'Обнаружена сверхновая банка корма',
+    'Квантовое мурлыканье: 404 Гц'
+  ];
+
+  let idx = 0;
+  let phraseIdx = 0;
+
+  function switchGalaxy() {
+    jumpBtn.blur();
+    stage.classList.add('warping');
+    setTimeout(function() {
+      idx = (idx + 1) % worlds.length;
+      const w = worlds[idx];
+      sectorLabel.textContent = w.name;
+      timeLabel.textContent = w.time;
+      whisperText.textContent = w.note;
+      document.documentElement.style.setProperty('--rim', w.rim);
+      document.documentElement.style.setProperty('--accent', w.accent);
+      document.documentElement.style.setProperty('--bg-glow', w.glow);
+      stage.classList.remove('warping');
+    }, 320);
+  }
+
+  function blinkCat() {
+    catEye.setAttribute('d', 'M 404 208 Q 410 209 416 208');
+    setTimeout(function() {
+      catEye.setAttribute('d', 'M 404 206 Q 411 203 416 209');
+    }, 180);
+  }
+
+  setInterval(blinkCat, 4600);
+
+  tusyaCat.addEventListener('click', function() {
+    blinkCat();
+    const ring = document.createElementNS('http://w3.org', 'circle');
+    ring.setAttribute('cx', '412');
+    ring.setAttribute('cy', '225');
+    ring.setAttribute('r', '12');
+    ring.setAttribute('class', 'purr-wave');
+    purrContainer.appendChild(ring);
+    setTimeout(function() {
+      if (ring.parentNode) ring.parentNode.removeChild(ring);
+    }, 1450);
+
+    whisperText.textContent = catPhrases[phraseIdx % catPhrases.length];
+    phraseIdx++;
+  });
+
+  function handleMove(clientX, clientY) {
+    const nx = (clientX / window.innerWidth - 0.5) * 2;
+    const ny = (clientY / window.innerHeight - 0.5) * 2;
+    layerStars.style.transform = 'translate(' + (-nx * 8) + 'px,' + (-ny * 6) + 'px)';
+    layerHole.style.transform = 'translate(' + (-nx * 12) + 'px,' + (-ny * 10) + 'px)';
+    layerSun.style.transform = 'translate(' + (-nx * 18) + 'px,' + (-ny * 14) + 'px)';
+    layerFlare.style.transform = 'translate(' + (nx * 20) + 'px,' + (ny * 15) + 'px)';
+    layerCat.style.transform = 'translate(' + (nx * 9) + 'px,' + (ny * 7) + 'px)';
+  }
+
+  window.addEventListener('mousemove', function(e) {
+    handleMove(e.clientX, e.clientY);
+  });
+
+  window.addEventListener('touchmove', function(e) {
+    if (e.touches && e.touches[0]) {
+      handleMove(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  let audioCtx = null;
+  let isPlaying = false;
+  let masterGain = null;
+
+  function toggleAmbient() {
+    soundBtn.blur();
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.001;
+      masterGain.connect(audioCtx.destination);
+
+      const freqs = [55, 82.41, 110, 164.81];
+      freqs.forEach(function(f, i) {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.value = f;
+        filter.type = 'lowpass';
+        filter.frequency.value = 260;
+        osc.connect(filter);
+        filter.connect(masterGain);
+        osc.start();
+      });
+    }
+
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+
+    if (!isPlaying) {
+      masterGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.8);
+      soundBtn.classList.add('active');
+      isPlaying = true;
+    } else {
+      masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.5);
+      soundBtn.classList.remove('active');
+      isPlaying = false;
+    }
+  }
+
+  function openSheet() {
+    logBtn.blur();
+    sheetBackdrop.classList.add('open');
+  }
+
+  function closeSheet() {
+    closeSheetBtn.blur();
+    sheetBackdrop.classList.remove('open');
+  }
+
+  jumpBtn.addEventListener('click', switchGalaxy);
+  soundBtn.addEventListener('click', toggleAmbient);
+  logBtn.addEventListener('click', openSheet);
+  closeSheetBtn.addEventListener('click', closeSheet);
+  sheetBackdrop.addEventListener('click', function(e) {
+    if (e.target === sheetBackdrop) closeSheet();
+  });
+</script>
+</body>
+</html>
